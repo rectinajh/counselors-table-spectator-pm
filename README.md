@@ -1,77 +1,80 @@
-# Counselor's Table — Spectator Prediction Markets (Solana)
+# Counselor's Table — Spectator Prediction Markets
 
-> Submission strip for [Solana Perps and Prediction Markets](https://hackathons.solana.com/hackathons/perps-and-prediction-markets)
+> Polymarket-style **gallery** for a live three-house war — **one endgame, three markets, zero player stake.**  
+> [Solana Perps and Prediction Markets](https://hackathons.solana.com/hackathons/perps-and-prediction-markets)
 
 | | |
 |---|---|
 | Repo | https://github.com/rectinajh/counselors-table-spectator-pm |
-| Track | Prediction Markets (self-built market + oracle resolve; PREDICT pm-AMM reserved) |
-| Theme | Ice & Fire houses · **Stark · Lannister · Targaryen** (fan homage) |
-| Board | Off-chain three-sided chess |
+| Live demo | https://rectinajh.github.io/counselors-table-spectator-pm/ |
+| Track | Prediction Markets (self-built + oracle; **not** Spark pm-AMM) |
 | Scope | **Spectators only** — player table stakes never enter these markets |
 
-## Story
+## The wedge
 
-Three houses share one table. Friends play; **everyone else watches**. This strip turns the gallery into a **prediction market**: who falls first, who lands the killing blow, how long the war lasts. Fun stays in the spectator UI; **settlement lives on Solana**.
+Friends play. **Everyone else watches.** The gallery wants exposure — who falls first, who lands the kill, how long the war lasts — without touching the players' bank.
 
-Hackathon-new work is the **spectator PM + oracle**. The board / legal moves stay off-chain (same shape as our Counselor's Table endgame). We deliberately do **not** wrap player deposits here.
+We open **three correlated markets** on that single war. When the board ends, **one endgame payload** resolves all three. That “one truth” settle is the product.
 
-## Problem
+Skin: Stark · Lannister · Targaryen (fan homage). Product name stays on **Spectator PM**.
 
-1. **Spectators want skin in the game without risking the players' bank.** → Separate markets from table escrow.
-2. **Three correlated questions, one truth.** → First-elim / killer / ply must settle from the **same** endgame.
-3. **Judges need a short demo path.** → Open → bet → simulate endgame → resolve on Solana (devnet or local keypair).
+## Why Solana
 
-## How we solve it
+- **Live-event cadence** — elim / kill / final can settle in seconds, not minutes.
+- **Cheap multi-market settle** — three outcomes, one oracle moment, tagged txs judges can read on explorer.
+- **Fits the stream** — open a gallery book per room, resolve when the war ends, open the next.
+
+## Problem → Solution
+
+1. Spectators want skin in the game **without risking the players' bank** → separate gallery markets.  
+2. Three related questions need **one** source of truth → shared endgame JSON.  
+3. Judges need a short path → Open → Bet → Simulate → **One-truth Resolve** → explorer proof.
 
 ```text
-Off-chain three-house board ──endgame payload──► oracle-proxy (signer)
-Spectator UI ──buy outcomes──► Solana spectator markets
+Off-chain three-house board ──endgame──► oracle-proxy
+Spectator gallery ──buy outcomes──► Solana settle proof (Memo-tagged)
 Oracle ──resolve──► payout winning outcomes
 ```
 
-| Layer | Mechanism |
-|-------|-----------|
-| **Markets** | First eliminated · Who kills whom · Ply buckets (see [`docs/MARKETS.md`](docs/MARKETS.md)) |
-| **Oracle** | Validates endgame JSON → resolve intents ([`server/oracle-proxy.mjs`](server/oracle-proxy.mjs)) |
-| **Chain MVP** | `@solana/web3.js` market demo ([`scripts/market-demo.mjs`](scripts/market-demo.mjs)); Anchor folder reserved |
-| **Not in this strip** | Player DeskEscrow, hire fees, Celo Altana sessions |
+| Market | Outcomes |
+|--------|----------|
+| First eliminated | Stark / Lannister / Targaryen |
+| Who kills whom | Fixed (killer, victim) pairs |
+| Ply buckets | ≤30 / 31–60 / >60 |
 
-## Done / deferred
+Details: [`docs/MARKETS.md`](docs/MARKETS.md) · Judge self-score: [`docs/JUDGE_REVIEW.md`](docs/JUDGE_REVIEW.md)
 
-| Item | Status |
-|------|--------|
-| Docs + English narrative + market encoding | **Done** |
-| Spectator Vite UI (3 markets + simulate endgame) | **Done** |
-| Oracle proxy validate + resolve params | **Done** |
-| Devnet open → bet → resolve demo | **Done** (web3.js) — [`docs/devnet-evidence.json`](docs/devnet-evidence.json) |
-| Portal paste pack | **Done** — [`docs/SUBMIT_PACK.md`](docs/SUBMIT_PACK.md) |
-| Anchor on-chain program | **Deferred** — path in `programs/spectator-market/` |
-| PREDICT Spark pm-AMM | **Stretch** — do not claim bounty until wired |
-| Live Go room `game_over` → oracle | **Later PR** |
+## Built during this hackathon
 
-## Devnet evidence (quick)
+| New | Not this strip |
+|-----|----------------|
+| Spectator PM UI + one-truth settle | Player DeskEscrow / hire / Altana (Celo strip) |
+| Oracle validate → resolve-intent | Full chess rules engine rewrite |
+| Memo-tagged Solana open→bet→resolve | PREDICT pm-AMM / production Anchor AMM |
+| Devnet evidence + submit pack | Live Go room `game_over` feed (later) |
 
-| Step | Tx |
-|------|-----|
-| Open | [explorer](https://explorer.solana.com/tx/3TRfPiBes1NYVKnwd3H44C2rL9yKcmtsjga46YpmB9RAZyWbjzmp869mKVVzPsM61rqPzRvBtVsPjkDL9dPejJgm?cluster=devnet) |
-| Bet | [explorer](https://explorer.solana.com/tx/58aUKS8d1FpEqscX6H76uf6WdJHb37RCGjWTdmqEqPoxnCnMLb3oMw4HhqpJz2TWV4XbRbd7YBuCgKxcmspXMPqj?cluster=devnet) |
-| Resolve | [explorer](https://explorer.solana.com/tx/5rs6PbwxXFY1NBTj8pozQUceKeJbzPGdm1gZB5TvANstZeADueWwGGZRhXpyLzsfU2xh5oaAVpErizBnDRu1n3KW?cluster=devnet) |
+## Devnet settle proof (Memo-tagged)
+
+| Step | Memo | Explorer |
+|------|------|----------|
+| Open | `ct:open:…` | [tx](https://explorer.solana.com/tx/3XL9HwgorZaapGLJ89yJHSUm6zXRewkZq8KoezCjX6eMNPAG9RdiNySWApYaaa8uYdGRfzdZEA7hrTfseqoLTMpH?cluster=devnet) |
+| Bet | `ct:bet:f1,k21,p3160` | [tx](https://explorer.solana.com/tx/5jgMPEhc8uRwJLAwJL3DiPJsXhtwFKfipDZt4GKuoZ92sK4jikazrkEweGcGwbANmWSvBtAb9rGDDjxxuL17Cwxd?cluster=devnet) |
+| Resolve | `ct:res:f1\|k21\|p3160` | [tx](https://explorer.solana.com/tx/5xdjfJ4LkAD1rBnEgTYRn1jnrAzWsEMSfQ1AQhzVR9ppGrei6bMsZGENTqf3c6czHyLqeEbMnqVKgNpmfSY8UyuL?cluster=devnet) |
+
+Full payload: [`docs/devnet-evidence.json`](docs/devnet-evidence.json)
 
 ## Demo & local
 
 ```bash
-cd hackathons/solana-spectator-pm-2026
-npm install
-npm --prefix web install
+npm install && npm --prefix web install
 npm run proxy:oracle          # :18101
-npm run dev:web               # Vite spectator page
-npm run demo:endgame          # print sample endgame + market winners
-npm run market:demo           # Solana open → bet → resolve (needs SOLANA_PRIVATE_KEY or ephemeral)
+npm run dev:web               # gallery UI
+npm run market:demo           # Memo-tagged Solana flow (needs funded key)
 ```
 
-Playbook: [`docs/PLAY.md`](docs/PLAY.md) · Submit: [`docs/SUBMIT.md`](docs/SUBMIT.md) · Human steps: [`docs/HUMAN_STEPS.md`](docs/HUMAN_STEPS.md)
+Walkthrough script: [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) · Portal paste: [`docs/SUBMIT_PACK.md`](docs/SUBMIT_PACK.md)
 
-## Boundary reminder
+## Boundary
 
-> Spectators only. Player stakes never enter these markets.
+> Spectators only. Player stakes never enter these markets.  
+> Chain claim = **devnet settlement proof for spectator pools** — not an on-chain AMM.

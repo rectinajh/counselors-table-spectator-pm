@@ -1,0 +1,55 @@
+{
+  "network": "solana-devnet",
+  "capturedAt": "2026-12-05T14:03:12.769Z",
+  "rpcProvider": "configured via SOLANA_RPC_URL (key not committed)",
+  "script": "scripts/market-demo.mjs",
+  "memoProgram": "Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo",
+  "note": "Spectators only; player stakes never enter these markets. Memo tags show intent on explorer.",
+  "payer": "4MsAJASV6LoyX4z3gYfNPFVLjBMAWPY5KfVChKzpmnBi",
+  "vault": "7cNgZePRQcZTL7UvtKib3Y63kSE4xWuWnv95p6ehz7e8",
+  "flow": [
+    "open_markets",
+    "place_bets",
+    "simulate_endgame",
+    "resolve_payout"
+  ],
+  "endgame": {
+    "roomId": "sol-demo-1796479383936",
+    "eliminated": [
+      false,
+      true,
+      false
+    ],
+    "firstEliminated": 1,
+    "kill": {
+      "killer": 2,
+      "victim": 1
+    },
+    "ply": 47,
+    "winner": null
+  },
+  "winners": {
+    "firstEliminated": "first_1",
+    "kill": "kill_2_1",
+    "plyBucket": "ply_31_60"
+  },
+  "payoutLamports": 30000000,
+  "dryRun": false,
+  "transactions": {
+    "open_markets": {
+      "signature": "3XL9HwgorZaapGLJ89yJHSUm6zXRewkZq8KoezCjX6eMNPAG9RdiNySWApYaaa8uYdGRfzdZEA7hrTfseqoLTMpH",
+      "explorer": "https://explorer.solana.com/tx/3XL9HwgorZaapGLJ89yJHSUm6zXRewkZq8KoezCjX6eMNPAG9RdiNySWApYaaa8uYdGRfzdZEA7hrTfseqoLTMpH?cluster=devnet",
+      "memo": "ct:open:796479383936"
+    },
+    "place_bets": {
+      "signature": "5jgMPEhc8uRwJLAwJL3DiPJsXhtwFKfipDZt4GKuoZ92sK4jikazrkEweGcGwbANmWSvBtAb9rGDDjxxuL17Cwxd",
+      "explorer": "https://explorer.solana.com/tx/5jgMPEhc8uRwJLAwJL3DiPJsXhtwFKfipDZt4GKuoZ92sK4jikazrkEweGcGwbANmWSvBtAb9rGDDjxxuL17Cwxd?cluster=devnet",
+      "memo": "ct:bet:f1,k21,p3160"
+    },
+    "resolve_payout": {
+      "signature": "5xdjfJ4LkAD1rBnEgTYRn1jnrAzWsEMSfQ1AQhzVR9ppGrei6bMsZGENTqf3c6czHyLqeEbMnqVKgNpmfSY8UyuL",
+      "explorer": "https://explorer.solana.com/tx/5xdjfJ4LkAD1rBnEgTYRn1jnrAzWsEMSfQ1AQhzVR9ppGrei6bMsZGENTqf3c6czHyLqeEbMnqVKgNpmfSY8UyuL?cluster=devnet",
+      "memo": "ct:res:f1|k21|p3160"
+    }
+  }
+}

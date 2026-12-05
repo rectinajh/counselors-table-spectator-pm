@@ -67,3 +67,27 @@ export function mapWinnersLocal(endgame) {
     endgame.ply <= 30 ? 'ply_le_30' : endgame.ply <= 60 ? 'ply_31_60' : 'ply_gt_60'
   return { firstEliminated: first, kill, plyBucket }
 }
+
+/** Short war chronicle for the gallery (not raw JSON). */
+export function chronicleLines(endgame) {
+  if (!endgame) return []
+  const lines = []
+  if (endgame.firstEliminated != null) {
+    lines.push(`${HOUSES[endgame.firstEliminated]} falls first.`)
+  }
+  if (endgame.kill) {
+    lines.push(
+      `${HOUSES[endgame.kill.killer]} eliminates ${HOUSES[endgame.kill.victim]}.`,
+    )
+  }
+  lines.push(`War length: ${endgame.ply} plies.`)
+  return lines
+}
+
+export function outcomeLabel(outcomeId) {
+  for (const m of MARKET_DEFS) {
+    const hit = m.outcomes.find((o) => o.id === outcomeId)
+    if (hit) return hit.label
+  }
+  return outcomeId
+}

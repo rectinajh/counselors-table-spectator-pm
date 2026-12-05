@@ -1,17 +1,30 @@
 {
   "network": "solana-devnet",
-  "capturedAt": "2026-12-05T13:54:00Z",
-  "rpcProvider": "Helius Developer (devnet) — API key not committed",
+  "capturedAt": "2026-12-05T14:03:12.769Z",
+  "rpcProvider": "configured via SOLANA_RPC_URL (key not committed)",
   "script": "scripts/market-demo.mjs",
-  "note": "Spectators only; player stakes never enter these markets.",
+  "memoProgram": "Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo",
+  "note": "Spectators only; player stakes never enter these markets. Memo tags show intent on explorer.",
   "payer": "4MsAJASV6LoyX4z3gYfNPFVLjBMAWPY5KfVChKzpmnBi",
-  "vault": "J5hXj6Rg2gR741uCQWGGVW1qQ3BrwKPp2X74tH8jba36",
-  "flow": ["open_markets", "place_bets", "simulate_endgame", "resolve_payout"],
+  "vault": "7cNgZePRQcZTL7UvtKib3Y63kSE4xWuWnv95p6ehz7e8",
+  "flow": [
+    "open_markets",
+    "place_bets",
+    "simulate_endgame",
+    "resolve_payout"
+  ],
   "endgame": {
-    "roomId": "sol-demo-1796478845448",
-    "eliminated": [false, true, false],
+    "roomId": "sol-demo-1796479383936",
+    "eliminated": [
+      false,
+      true,
+      false
+    ],
     "firstEliminated": 1,
-    "kill": { "killer": 2, "victim": 1 },
+    "kill": {
+      "killer": 2,
+      "victim": 1
+    },
     "ply": 47,
     "winner": null
   },
@@ -21,18 +34,22 @@
     "plyBucket": "ply_31_60"
   },
   "payoutLamports": 30000000,
+  "dryRun": false,
   "transactions": {
     "open_markets": {
-      "signature": "3TRfPiBes1NYVKnwd3H44C2rL9yKcmtsjga46YpmB9RAZyWbjzmp869mKVVzPsM61rqPzRvBtVsPjkDL9dPejJgm",
-      "explorer": "https://explorer.solana.com/tx/3TRfPiBes1NYVKnwd3H44C2rL9yKcmtsjga46YpmB9RAZyWbjzmp869mKVVzPsM61rqPzRvBtVsPjkDL9dPejJgm?cluster=devnet"
+      "signature": "3XL9HwgorZaapGLJ89yJHSUm6zXRewkZq8KoezCjX6eMNPAG9RdiNySWApYaaa8uYdGRfzdZEA7hrTfseqoLTMpH",
+      "explorer": "https://explorer.solana.com/tx/3XL9HwgorZaapGLJ89yJHSUm6zXRewkZq8KoezCjX6eMNPAG9RdiNySWApYaaa8uYdGRfzdZEA7hrTfseqoLTMpH?cluster=devnet",
+      "memo": "ct:open:796479383936"
     },
     "place_bets": {
-      "signature": "58aUKS8d1FpEqscX6H76uf6WdJHb37RCGjWTdmqEqPoxnCnMLb3oMw4HhqpJz2TWV4XbRbd7YBuCgKxcmspXMPqj",
-      "explorer": "https://explorer.solana.com/tx/58aUKS8d1FpEqscX6H76uf6WdJHb37RCGjWTdmqEqPoxnCnMLb3oMw4HhqpJz2TWV4XbRbd7YBuCgKxcmspXMPqj?cluster=devnet"
+      "signature": "5jgMPEhc8uRwJLAwJL3DiPJsXhtwFKfipDZt4GKuoZ92sK4jikazrkEweGcGwbANmWSvBtAb9rGDDjxxuL17Cwxd",
+      "explorer": "https://explorer.solana.com/tx/5jgMPEhc8uRwJLAwJL3DiPJsXhtwFKfipDZt4GKuoZ92sK4jikazrkEweGcGwbANmWSvBtAb9rGDDjxxuL17Cwxd?cluster=devnet",
+      "memo": "ct:bet:f1,k21,p3160"
     },
     "resolve_payout": {
-      "signature": "5rs6PbwxXFY1NBTj8pozQUceKeJbzPGdm1gZB5TvANstZeADueWwGGZRhXpyLzsfU2xh5oaAVpErizBnDRu1n3KW",
-      "explorer": "https://explorer.solana.com/tx/5rs6PbwxXFY1NBTj8pozQUceKeJbzPGdm1gZB5TvANstZeADueWwGGZRhXpyLzsfU2xh5oaAVpErizBnDRu1n3KW?cluster=devnet"
+      "signature": "5xdjfJ4LkAD1rBnEgTYRn1jnrAzWsEMSfQ1AQhzVR9ppGrei6bMsZGENTqf3c6czHyLqeEbMnqVKgNpmfSY8UyuL",
+      "explorer": "https://explorer.solana.com/tx/5xdjfJ4LkAD1rBnEgTYRn1jnrAzWsEMSfQ1AQhzVR9ppGrei6bMsZGENTqf3c6czHyLqeEbMnqVKgNpmfSY8UyuL?cluster=devnet",
+      "memo": "ct:res:f1|k21|p3160"
     }
   }
 }

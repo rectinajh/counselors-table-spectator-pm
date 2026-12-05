@@ -2,14 +2,12 @@
 /**
  * Minimal Solana spectator market demo (web3.js).
  * Flow: open markets → place bet → resolve with endgame winners → payout.
- *
- * Uses a fee-payer keypair + ephemeral market vault. State is tracked in-memory
- * (and printed); on-chain evidence is SOL transfers + memo-like logs in console.
+ * Each tx carries a Memo so explorers show intent (not bare SOL moves).
  *
  * Env:
  *   SOLANA_RPC_URL      (default https://api.devnet.solana.com)
- *   SOLANA_PRIVATE_KEY  base58 secret (optional — ephemeral keypair if unset)
- *   DEMO_DRY_RUN=1      skip RPC, print planned steps only
+ *   SOLANA_PRIVATE_KEY  base58 or JSON array secret
+ *   DEMO_DRY_RUN=1      skip RPC
  */
 import {
   Connection,
@@ -18,16 +16,19 @@ import {
   PublicKey,
   SystemProgram,
   Transaction,
+  TransactionInstruction,
   sendAndConfirmTransaction,
 } from '@solana/web3.js'
 import bs58 from 'bs58'
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { validateAndMap } from '../server/endgame.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = resolve(__dirname, '..')
+// Memo v1 — present on this Helius/devnet RPC (v2 MemoSq4 returned null here)
+const MEMO_PROGRAM_ID = new PublicKey('Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo')
 
 function loadEnv() {
   const p = resolve(root, '.env')
@@ -54,7 +55,7 @@ const BET_LAMPORTS = Math.floor(0.01 * LAMPORTS_PER_SOL)
 function loadPayer() {
   const raw = process.env.SOLANA_PRIVATE_KEY
   if (!raw) {
-    console.warn('[market-demo] SOLANA_PRIVATE_KEY unset — using ephemeral keypair (airdrop may be needed)')
+    console.warn('[market-demo] SOLANA_PRIVATE_KEY unset — using ephemeral keypair')
     return Keypair.generate()
   }
   try {
@@ -68,11 +69,16 @@ function loadPayer() {
   }
 }
 
-/** @typedef {{ id: string, outcomes: string[], pools: Record<string, number>, bets: Array<{outcome: string, lamports: number, better: string}> }} Market */
+function memoIx(message, signerPubkey) {
+  return new TransactionInstruction({
+    keys: [{ pubkey: signerPubkey, isSigner: true, isWritable: true }],
+    programId: MEMO_PROGRAM_ID,
+    data: Buffer.from(message, 'utf8'),
+  })
+}
 
 function openMarkets() {
-  /** @type {Record<string, Market>} */
-  const markets = {
+  return {
     first: {
       id: 'first',
       outcomes: ['first_0', 'first_1', 'first_2'],
@@ -99,7 +105,6 @@ function openMarkets() {
       bets: [],
     },
   }
-  return markets
 }
 
 function placeBet(market, outcome, lamports, better) {
@@ -108,23 +113,30 @@ function placeBet(market, outcome, lamports, better) {
   market.bets.push({ outcome, lamports, better })
 }
 
-async function transfer(connection, from, to, lamports, label) {
+function explorerUrl(sig) {
+  return `https://explorer.solana.com/tx/${sig}?cluster=devnet`
+}
+
+async function transferWithMemo(connection, from, to, lamports, memo, signers = null) {
   if (DRY) {
-    console.log(`[dry-run] transfer ${lamports} lamports (${label}) → ${to.publicKey?.toBase58?.() || to}`)
+    console.log(`[dry-run] ${memo} · ${lamports} lamports`)
     return 'DRY_RUN'
   }
   const toPubkey = to instanceof PublicKey ? to : to.publicKey
-  const tx = new Transaction().add(
-    SystemProgram.transfer({
-      fromPubkey: from.publicKey,
-      toPubkey,
-      lamports,
-    }),
-  )
-  const sig = await sendAndConfirmTransaction(connection, tx, [from], {
+  const tx = new Transaction()
+    .add(
+      SystemProgram.transfer({
+        fromPubkey: from.publicKey,
+        toPubkey,
+        lamports,
+      }),
+    )
+    .add(memoIx(memo, from.publicKey))
+  const sig = await sendAndConfirmTransaction(connection, tx, signers || [from], {
     commitment: 'confirmed',
   })
-  console.log(`[tx] ${label}: ${sig}`)
+  console.log(`[tx] ${sig}`)
+  console.log(`     memo: ${memo}`)
   return sig
 }
 
@@ -141,45 +153,54 @@ async function ensureBalance(connection, payer) {
       console.log(`[balance] after airdrop = ${bal}`)
     } catch (e) {
       console.warn('[airdrop] failed:', e.message)
-      console.warn('Fund the wallet manually or set DEMO_DRY_RUN=1')
     }
   }
+}
+
+function writeEvidence(payload) {
+  const out = resolve(root, 'docs/devnet-evidence.json')
+  writeFileSync(out, JSON.stringify(payload, null, 2) + '\n')
+  const pubDir = resolve(root, 'web/public')
+  mkdirSync(pubDir, { recursive: true })
+  copyFileSync(out, resolve(pubDir, 'devnet-evidence.json'))
+  console.log('[evidence] wrote docs/devnet-evidence.json + web/public/devnet-evidence.json')
 }
 
 async function main() {
   const payer = loadPayer()
   const vault = Keypair.generate()
   const connection = DRY ? null : new Connection(RPC, 'confirmed')
+  const roomId = `sol-demo-${Date.now()}`
 
-  console.log('=== Spectator market demo ===')
+  console.log('=== Spectator market demo (Memo-tagged) ===')
   console.log('payer:', payer.publicKey.toBase58())
   console.log('vault:', vault.publicKey.toBase58())
-  console.log('rpc:', DRY ? '(dry-run)' : RPC)
+  console.log('rpc:', DRY ? '(dry-run)' : RPC.replace(/api-key=[^&]+/i, 'api-key=REDACTED'))
 
   if (!DRY) await ensureBalance(connection, payer)
 
   const markets = openMarkets()
-  console.log('\n1) Open markets:', Object.keys(markets).join(', '))
+  console.log('\n1) Open markets')
+  // Memo v1 is capped at 32 bytes — keep tags short; full JSON lives in evidence file
+  const shortRoom = roomId.slice(-12)
+  const openMemo = `ct:open:${shortRoom}` // ≤32
+  const openSig = await transferWithMemo(
+    connection,
+    payer,
+    vault,
+    Math.floor(0.001 * LAMPORTS_PER_SOL),
+    openMemo,
+  )
 
-  // Fund vault with a tiny open fee (marks market live on-chain)
-  await transfer(connection, payer, vault, Math.floor(0.001 * LAMPORTS_PER_SOL), 'open_markets')
-
-  // Place demo bets
   placeBet(markets.first, 'first_1', BET_LAMPORTS, payer.publicKey.toBase58())
   placeBet(markets.kill, 'kill_2_1', BET_LAMPORTS, payer.publicKey.toBase58())
   placeBet(markets.ply, 'ply_31_60', BET_LAMPORTS, payer.publicKey.toBase58())
-  console.log('\n2) Place bets (off-book pools + on-chain deposit to vault)')
-  const totalBet = BET_LAMPORTS * 3
-  await transfer(connection, payer, vault, totalBet, 'place_bets')
-  console.log('pools:', {
-    first: markets.first.pools,
-    kill: markets.kill.pools,
-    ply: markets.ply.pools,
-  })
+  console.log('\n2) Place bets')
+  const betMemo = `ct:bet:f1,k21,p3160` // first_1, kill_2_1, ply_31_60
+  const betSig = await transferWithMemo(connection, payer, vault, BET_LAMPORTS * 3, betMemo)
 
-  // Simulate endgame
   const endgame = {
-    roomId: `sol-demo-${Date.now()}`,
+    roomId,
     eliminated: [false, true, false],
     firstEliminated: 1,
     kill: { killer: 2, victim: 1 },
@@ -193,58 +214,74 @@ async function main() {
   }
   console.log('\n3) Endgame + winners:', mapped.winners)
 
-  // Resolve: pay winning outcome stakes back to better from vault
   const winningOutcomes = [
     mapped.winners.firstEliminated,
     mapped.winners.kill,
     mapped.winners.plyBucket,
   ].filter(Boolean)
 
-  console.log('\n4) Resolve → payout winners', winningOutcomes)
   let payout = 0
   for (const m of Object.values(markets)) {
     for (const bet of m.bets) {
-      if (winningOutcomes.includes(bet.outcome)) {
-        payout += bet.lamports
-      }
-    }
-  }
-  // Return stake + open fee remainder conceptually; MVP returns winning stakes
-  if (payout > 0) {
-    if (DRY) {
-      console.log(`[dry-run] payout ${payout} lamports to ${payer.publicKey.toBase58()}`)
-    } else {
-      // Vault signs return; need vault funded — we already deposited
-      const tx = new Transaction().add(
-        SystemProgram.transfer({
-          fromPubkey: vault.publicKey,
-          toPubkey: payer.publicKey,
-          lamports: payout,
-        }),
-      )
-      const sig = await sendAndConfirmTransaction(connection, tx, [vault], {
-        commitment: 'confirmed',
-      })
-      console.log(`[tx] resolve_payout: ${sig}`)
+      if (winningOutcomes.includes(bet.outcome)) payout += bet.lamports
     }
   }
 
-  console.log('\n=== Done ===')
-  console.log(
-    JSON.stringify(
-      {
-        dryRun: DRY,
-        payer: payer.publicKey.toBase58(),
-        vault: vault.publicKey.toBase58(),
-        endgame,
-        winners: mapped.winners,
-        payoutLamports: payout,
-        note: 'Spectators only; player stakes never enter these markets.',
+  console.log('\n4) Resolve → payout', winningOutcomes)
+  const resolveMemo = `ct:res:f1|k21|p3160` // one-truth winners
+  let resolveSig = 'DRY_RUN'
+  if (payout > 0) {
+    resolveSig = await transferWithMemo(
+      connection,
+      vault,
+      payer.publicKey,
+      payout,
+      resolveMemo,
+      [vault],
+    )
+  }
+
+  const evidence = {
+    network: 'solana-devnet',
+    capturedAt: new Date().toISOString(),
+    rpcProvider: 'configured via SOLANA_RPC_URL (key not committed)',
+    script: 'scripts/market-demo.mjs',
+    memoProgram: MEMO_PROGRAM_ID.toBase58(),
+    note: 'Spectators only; player stakes never enter these markets. Memo tags show intent on explorer.',
+    payer: payer.publicKey.toBase58(),
+    vault: vault.publicKey.toBase58(),
+    flow: ['open_markets', 'place_bets', 'simulate_endgame', 'resolve_payout'],
+    endgame,
+    winners: mapped.winners,
+    payoutLamports: payout,
+    dryRun: DRY,
+    transactions: {
+      open_markets: {
+        signature: openSig,
+        explorer: DRY ? null : explorerUrl(openSig),
+        memo: openMemo,
       },
-      null,
-      2,
-    ),
-  )
+      place_bets: {
+        signature: betSig,
+        explorer: DRY ? null : explorerUrl(betSig),
+        memo: betMemo,
+      },
+      resolve_payout: {
+        signature: resolveSig,
+        explorer: DRY ? null : explorerUrl(resolveSig),
+        memo: resolveMemo,
+      },
+    },
+  }
+
+  if (!DRY) writeEvidence(evidence)
+
+  console.log('\n=== Done ===')
+  console.log(JSON.stringify({ ...evidence, transactions: undefined, txSigs: {
+    open: openSig,
+    bet: betSig,
+    resolve: resolveSig,
+  } }, null, 2))
 }
 
 main().catch((e) => {

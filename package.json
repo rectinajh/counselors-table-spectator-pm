@@ -6,6 +6,7 @@
   "scripts": {
     "dev:web": "npm --prefix web run dev",
     "build:web": "npm --prefix web run build",
+    "build:pages": "mkdir -p web/public && cp docs/devnet-evidence.json web/public/devnet-evidence.json && GITHUB_PAGES=1 npm --prefix web run build",
     "proxy:oracle": "node server/oracle-proxy.mjs",
     "demo:endgame": "node scripts/demo-endgame.mjs",
     "market:demo": "node scripts/market-demo.mjs"

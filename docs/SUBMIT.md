@@ -3,42 +3,33 @@
 | | |
 |--|--|
 | Event | [Perps and Prediction Markets](https://hackathons.solana.com/hackathons/perps-and-prediction-markets) |
-| Soft deadline (CST) | **2026-12-09 05:00** (Shanghai) — confirm on official page |
+| Soft deadline | **Tue 8 Dec 2026, 4:00pm ET** (~12/9 05:00 CST) — confirm on site |
 | Primary track | Prediction Markets |
-| Language | English materials |
 | Paste pack | [`SUBMIT_PACK.md`](SUBMIT_PACK.md) |
+| Judge self-score | [`JUDGE_REVIEW.md`](JUDGE_REVIEW.md) |
+| Demo script | [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md) |
 
 ## Checklist
 
 - [x] Project registered on Solana hackathon portal
 - [x] Repo live — https://github.com/rectinajh/counselors-table-spectator-pm
-- [x] README Story / Problem / Solution filled
-- [ ] Short walkthrough (screen record: open → bet → simulate → resolve)
-- [x] Devnet tx evidence for market-demo — [`devnet-evidence.json`](devnet-evidence.json)
+- [x] README Story / Problem / Solution / Why Solana / Built during hackathon
+- [x] Live demo — https://rectinajh.github.io/counselors-table-spectator-pm/ (enable Pages after first workflow)
+- [ ] Short walkthrough video (record with DEMO_SCRIPT.md)
+- [x] Devnet Memo-tagged evidence — [`devnet-evidence.json`](devnet-evidence.json)
 - [x] Explicit note: **spectator markets only; no player stake**
-- [x] Bounty picks recommended: Helius ± OrbitFlare; **not** Spark until pm-AMM is core
-- [x] Optional stretch: PREDICT pm-AMM note in SUBMIT_PACK (not claimed)
+- [x] Bounty: Helius OK · **not** Spark
 
-## Evidence (devnet)
+## Evidence (devnet, Memo-tagged)
 
-| Step | Explorer |
-|------|----------|
-| Open markets | https://explorer.solana.com/tx/3TRfPiBes1NYVKnwd3H44C2rL9yKcmtsjga46YpmB9RAZyWbjzmp869mKVVzPsM61rqPzRvBtVsPjkDL9dPejJgm?cluster=devnet |
-| Place bets | https://explorer.solana.com/tx/58aUKS8d1FpEqscX6H76uf6WdJHb37RCGjWTdmqEqPoxnCnMLb3oMw4HhqpJz2TWV4XbRbd7YBuCgKxcmspXMPqj?cluster=devnet |
-| Resolve payout | https://explorer.solana.com/tx/5rs6PbwxXFY1NBTj8pozQUceKeJbzPGdm1gZB5TvANstZeADueWwGGZRhXpyLzsfU2xh5oaAVpErizBnDRu1n3KW?cluster=devnet |
-| Payer | [`4MsA…mnBi`](https://explorer.solana.com/address/4MsAJASV6LoyX4z3gYfNPFVLjBMAWPY5KfVChKzpmnBi?cluster=devnet) |
-| Vault | [`J5hX…ba36`](https://explorer.solana.com/address/J5hXj6Rg2gR741uCQWGGVW1qQ3BrwKPp2X74tH8jba36?cluster=devnet) |
+| Step | Memo | Explorer |
+|------|------|----------|
+| Open | `ct:open:…` | https://explorer.solana.com/tx/3XL9HwgorZaapGLJ89yJHSUm6zXRewkZq8KoezCjX6eMNPAG9RdiNySWApYaaa8uYdGRfzdZEA7hrTfseqoLTMpH?cluster=devnet |
+| Bet | `ct:bet:f1,k21,p3160` | https://explorer.solana.com/tx/5jgMPEhc8uRwJLAwJL3DiPJsXhtwFKfipDZt4GKuoZ92sK4jikazrkEweGcGwbANmWSvBtAb9rGDDjxxuL17Cwxd?cluster=devnet |
+| Resolve | `ct:res:f1\|k21\|p3160` | https://explorer.solana.com/tx/5xdjfJ4LkAD1rBnEgTYRn1jnrAzWsEMSfQ1AQhzVR9ppGrei6bMsZGENTqf3c6czHyLqeEbMnqVKgNpmfSY8UyuL?cluster=devnet |
 
-Machine-readable: [`devnet-evidence.json`](devnet-evidence.json)
-
-## Portal paste shortcuts
-
-| Field | Source |
-|-------|--------|
-| Name / short / full | [`SUBMIT_PACK.md`](SUBMIT_PACK.md) Step 1 |
-| Bounty tracks | Helius + OrbitFlare optional; skip Spark |
-| Chain evidence | table above |
+Payer: [`4MsA…mnBi`](https://explorer.solana.com/address/4MsAJASV6LoyX4z3gYfNPFVLjBMAWPY5KfVChKzpmnBi?cluster=devnet)
 
 ## What judges should see
 
-One vertical slice: **three markets, one endgame oracle, Solana resolve** — not a full perp DEX, not player escrow.
+**One live war → one endgame → three correlated gallery markets.** Zero player stake. Solana settle proof with readable Memos.

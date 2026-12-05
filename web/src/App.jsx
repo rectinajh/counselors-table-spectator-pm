@@ -1,15 +1,18 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   HOUSES,
   MARKET_DEFS,
   emptyPools,
   simulateEndgame,
   mapWinnersLocal,
+  chronicleLines,
+  outcomeLabel,
 } from './markets.js'
 
-const ORACLE =
+// Dev: Vite proxies /oracle → oracle-proxy. Static Pages: local one-truth map.
+const oracleBase =
   import.meta.env.VITE_ORACLE_URL ||
-  (typeof window !== 'undefined' ? '/oracle' : 'http://127.0.0.1:18101')
+  (import.meta.env.DEV ? '/oracle' : null)
 
 const STEPS = ['idle', 'open', 'bet', 'endgame', 'resolved']
 
@@ -25,14 +28,24 @@ export default function App() {
   const [endgame, setEndgame] = useState(null)
   const [winners, setWinners] = useState(null)
   const [resolveMeta, setResolveMeta] = useState(null)
+  const [oneTruthFlash, setOneTruthFlash] = useState(false)
+  const [evidence, setEvidence] = useState(null)
   const [log, setLog] = useState([])
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState(0)
 
-  const push = (msg) => setLog((L) => [`${new Date().toLocaleTimeString()} · ${msg}`, ...L].slice(0, 12))
+  const push = (msg) =>
+    setLog((L) => [`${new Date().toLocaleTimeString()} · ${msg}`, ...L].slice(0, 12))
+
+  useEffect(() => {
+    const url = `${import.meta.env.BASE_URL}devnet-evidence.json`
+    fetch(url)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => j && setEvidence(j))
+      .catch(() => {})
+  }, [])
 
   const strength = useMemo(() => {
-    // Fake war meter from phase
     if (phase === 'idle') return 8
     if (phase === 'open') return 22
     if (phase === 'bet') return 48
@@ -40,15 +53,18 @@ export default function App() {
     return 100
   }, [phase])
 
+  const chronicle = useMemo(() => chronicleLines(endgame), [endgame])
+
   function openMarkets() {
     setPools(emptyPools())
     setMyBets([])
     setEndgame(null)
     setWinners(null)
     setResolveMeta(null)
+    setOneTruthFlash(false)
     setProgress(0)
     setPhase('open')
-    push('Markets opened (spectator pool only).')
+    push('Gallery markets opened — spectator pool only.')
   }
 
   function placeBet() {
@@ -68,16 +84,20 @@ export default function App() {
       { market: 'ply', outcome: picks.ply, stake },
     ])
     setPhase('bet')
-    push(`Mock bet placed: ${picks.first}, ${picks.kill}, ${picks.ply} (+${stake} each).`)
+    push(
+      `Gallery tickets: ${outcomeLabel(picks.first)}, ${outcomeLabel(picks.kill)}, ${outcomeLabel(picks.ply)} (+${stake} demo units each).`,
+    )
   }
 
   async function runSimulate() {
-    if (phase !== 'bet' && phase !== 'open') {
-      push('Open markets and place a bet first (or open then simulate).')
+    if (phase === 'idle') {
+      push('Open markets first.')
+      return
     }
     setBusy(true)
     setProgress(0)
-    push('Simulating endgame…')
+    setOneTruthFlash(false)
+    push('Fast-forwarding war…')
     for (let i = 1; i <= 10; i++) {
       await new Promise((r) => setTimeout(r, 80))
       setProgress(i * 10)
@@ -87,7 +107,7 @@ export default function App() {
     setPhase('endgame')
     setBusy(false)
     push(
-      `Endgame ready: first=${HOUSES[eg.firstEliminated]}, kill=${HOUSES[eg.kill.killer]}→${HOUSES[eg.kill.victim]}, ply=${eg.ply}`,
+      `Endgame locked: ${HOUSES[eg.firstEliminated]} first out · ${HOUSES[eg.kill.killer]}→${HOUSES[eg.kill.victim]} · ${eg.ply} plies`,
     )
   }
 
@@ -99,33 +119,38 @@ export default function App() {
     setBusy(true)
     let mapped = mapWinnersLocal(endgame)
     let meta = { source: 'local' }
-    try {
-      const res = await fetch(`${ORACLE}/resolve-intent`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ endgame }),
-      })
-      const data = await res.json()
-      if (data.ok) {
-        mapped = data.winners || data.intent?.winners || mapped
-        meta = {
-          source: 'oracle',
-          intentId: data.intent?.intentId,
-          digest: data.digest,
-          signature: data.signature,
-          signed: data.signed,
-          resolveParams: data.resolveParams,
+    if (oracleBase) {
+      try {
+        const res = await fetch(`${oracleBase}/resolve-intent`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ endgame }),
+        })
+        const data = await res.json()
+        if (data.ok) {
+          mapped = data.winners || data.intent?.winners || mapped
+          meta = {
+            source: 'oracle',
+            intentId: data.intent?.intentId,
+            digest: data.digest,
+            signature: data.signature,
+            signed: data.signed,
+            resolveParams: data.resolveParams,
+          }
+          push(`Oracle resolve-intent ok (${meta.intentId || 'no id'}).`)
+        } else {
+          push(`Oracle error: ${data.error || res.status} — local map.`)
         }
-        push(`Oracle resolve-intent ok (${meta.intentId || 'no id'}).`)
-      } else {
-        push(`Oracle error: ${data.error || res.status} — using local map.`)
+      } catch (e) {
+        push(`Oracle unreachable — local one-truth map. (${e.message})`)
       }
-    } catch (e) {
-      push(`Oracle unreachable — local resolve. (${e.message})`)
+    } else {
+      push('Static demo — resolving with local one-truth map.')
     }
     setWinners(mapped)
     setResolveMeta(meta)
     setPhase('resolved')
+    setOneTruthFlash(true)
     setBusy(false)
 
     const winSet = new Set(
@@ -135,19 +160,28 @@ export default function App() {
     const payout = won.reduce((s, b) => s + b.stake, 0)
     push(
       payout > 0
-        ? `Resolved. Winning tickets return ${payout} mock units.`
-        : 'Resolved. No winning tickets on this gallery seat.',
+        ? `One truth settled. Winning gallery tickets return ${payout} demo units.`
+        : 'One truth settled. No winning tickets on this seat.',
     )
   }
+
+  const winList = winners
+    ? [winners.firstEliminated, winners.kill, winners.plyBucket].filter(Boolean)
+    : []
 
   return (
     <div className="page">
       <header className="hero">
-        <p className="eyebrow">Solana · Prediction Markets strip</p>
+        <p className="eyebrow">Solana · Prediction Markets</p>
         <h1>Counselor's Table</h1>
-        <p className="tagline">Spectator markets for a three-house war</p>
+        <p className="tagline">
+          Gallery markets for a live three-house war — one endgame, three markets
+        </p>
         <p className="boundary">
           Spectators only; player stakes never enter these markets.
+        </p>
+        <p className="proof-note">
+          Gallery demo units above · on-chain settle proof below
         </p>
       </header>
 
@@ -172,11 +206,18 @@ export default function App() {
         </div>
         <p className="meter-label">
           {phase === 'resolved'
-            ? 'Settled on shared endgame'
+            ? 'One truth — three markets settled together'
             : phase === 'endgame'
-              ? 'Endgame ready for oracle'
-              : 'Off-chain board · on-chain spectator settle'}
+              ? 'Endgame ready for one-truth resolve'
+              : 'Off-chain board · Solana gallery settle'}
         </p>
+        {chronicle.length > 0 && (
+          <ul className="chronicle">
+            {chronicle.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section className="actions">
@@ -188,7 +229,7 @@ export default function App() {
           onClick={placeBet}
           disabled={busy || (phase !== 'open' && phase !== 'bet')}
         >
-          Place mock bet
+          Place gallery bet
         </button>
         <button
           type="button"
@@ -203,7 +244,7 @@ export default function App() {
           onClick={resolveMarkets}
           disabled={busy || !endgame}
         >
-          Resolve
+          Resolve — one truth
         </button>
       </section>
 
@@ -211,15 +252,36 @@ export default function App() {
         <p className="sim-progress">Simulating… {progress}%</p>
       )}
 
+      {phase === 'resolved' && oneTruthFlash && (
+        <section className={`one-truth ${oneTruthFlash ? 'flash' : ''}`}>
+          <h2>One truth</h2>
+          <p>Same endgame resolved every market at once.</p>
+          <div className="truth-pills">
+            {winList.map((id) => (
+              <span key={id} className="truth-pill">
+                {outcomeLabel(id)}
+              </span>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section className="markets">
         {MARKET_DEFS.map((m) => (
-          <article key={m.id} className="market-card">
+          <article
+            key={m.id}
+            className={`market-card ${
+              winners && winList.some((id) => m.outcomes.some((o) => o.id === id))
+                ? 'market-won'
+                : ''
+            }`}
+          >
             <h2>{m.title}</h2>
             <p>{m.blurb}</p>
             <div className="outcomes">
               {m.outcomes.map((o) => {
                 const selected = picks[m.id] === o.id
-                const won = winners && Object.values(winners).includes(o.id)
+                const won = winners && winList.includes(o.id)
                 return (
                   <button
                     key={o.id}
@@ -227,9 +289,7 @@ export default function App() {
                     className={`outcome ${selected ? 'selected' : ''} ${
                       won ? 'won' : ''
                     }`}
-                    onClick={() =>
-                      setPicks((p) => ({ ...p, [m.id]: o.id }))
-                    }
+                    onClick={() => setPicks((p) => ({ ...p, [m.id]: o.id }))}
                     disabled={phase === 'resolved'}
                   >
                     <span>{o.label}</span>
@@ -242,38 +302,60 @@ export default function App() {
         ))}
       </section>
 
-      {(endgame || winners) && (
+      {evidence?.transactions && (
+        <section className="evidence">
+          <h2>On-chain settle proof (devnet)</h2>
+          <p className="evidence-blurb">
+            Memo-tagged open → bet → resolve. Spectators only.
+          </p>
+          <ul className="evidence-links">
+            {Object.entries(evidence.transactions).map(([key, tx]) => (
+              <li key={key}>
+                <span className="ev-key">{key}</span>{' '}
+                <a href={tx.explorer} target="_blank" rel="noreferrer">
+                  explorer
+                </a>
+              </li>
+            ))}
+          </ul>
+          {evidence.payer && (
+            <p className="hint">
+              Payer <code>{evidence.payer}</code>
+            </p>
+          )}
+        </section>
+      )}
+
+      {resolveMeta && (
         <section className="settle">
-          <h2>Settlement</h2>
-          {endgame && (
-            <pre className="code">{JSON.stringify(endgame, null, 2)}</pre>
-          )}
-          {winners && (
-            <pre className="code">
-              {JSON.stringify({ winners, resolveMeta }, null, 2)}
-            </pre>
-          )}
+          <h2>Oracle meta</h2>
+          <pre className="code">{JSON.stringify(resolveMeta, null, 2)}</pre>
         </section>
       )}
 
       <section className="log">
         <h2>Event log</h2>
         <ul>
-          {log.length === 0 && <li>Waiting — open markets to begin.</li>}
+          {log.length === 0 && <li>Waiting — open gallery markets to begin.</li>}
           {log.map((line) => (
             <li key={line}>{line}</li>
           ))}
         </ul>
         <p className="hint">
-          Phase: <code>{phase}</code> · steps {STEPS.join(' → ')} · oracle{' '}
-          <code>{ORACLE}</code>
+          Phase: <code>{phase}</code> · {STEPS.join(' → ')}
         </p>
       </section>
 
       <footer>
         <p>
-          Hackathon strip · Ice &amp; Fire houses as fan homage · Solana resolve
-          demo via <code>npm run market:demo</code>
+          Hackathon strip · one endgame, three markets ·{' '}
+          <a
+            href="https://github.com/rectinajh/counselors-table-spectator-pm"
+            target="_blank"
+            rel="noreferrer"
+          >
+            repo
+          </a>
         </p>
       </footer>
     </div>
