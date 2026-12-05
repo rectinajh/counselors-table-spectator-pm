@@ -1,0 +1,308 @@
+:root {
+  --ink: #1c1410;
+  --parchment: #e8dcc8;
+  --deep: #2a1810;
+  --ember: #b54a2a;
+  --sage: #3d5c4a;
+  --frost: #6b8a9e;
+  --gold: #c4a35a;
+  --line: rgba(28, 20, 16, 0.16);
+  --card: rgba(255, 248, 236, 0.72);
+  font-family: 'Source Sans 3', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--deep);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 0%, rgba(107, 138, 158, 0.35), transparent 55%),
+    radial-gradient(ellipse 70% 45% at 90% 10%, rgba(181, 74, 42, 0.28), transparent 50%),
+    linear-gradient(165deg, #1a120e 0%, #2f2118 45%, #1c1510 100%);
+}
+
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 1.75rem;
+  animation: rise 0.7s ease-out;
+}
+
+.eyebrow {
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  color: var(--gold);
+  margin: 0 0 0.5rem;
+}
+
+h1 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(2.4rem, 6vw, 3.6rem);
+  font-weight: 700;
+  margin: 0;
+  color: var(--parchment);
+}
+
+.tagline {
+  margin: 0.4rem 0 0;
+  color: rgba(232, 220, 200, 0.85);
+  font-size: 1.15rem;
+}
+
+.boundary {
+  display: inline-block;
+  margin: 1rem 0 0;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid rgba(196, 163, 90, 0.45);
+  color: var(--gold);
+  font-size: 0.92rem;
+}
+
+.board-strip {
+  margin: 1.5rem 0;
+  padding: 1rem 1.1rem 1.15rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  animation: rise 0.8s ease-out 0.05s both;
+}
+
+.houses {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+.house {
+  padding: 0.65rem 0.5rem;
+  text-align: center;
+  border-bottom: 3px solid transparent;
+  transition: opacity 0.35s ease, filter 0.35s ease;
+}
+
+.house.h-0 {
+  border-bottom-color: var(--frost);
+}
+.house.h-1 {
+  border-bottom-color: var(--ember);
+}
+.house.h-2 {
+  border-bottom-color: var(--sage);
+}
+
+.house.fallen {
+  opacity: 0.45;
+  filter: grayscale(0.7);
+}
+
+.house-name {
+  display: block;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.house-state {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.meter {
+  margin-top: 1rem;
+  height: 8px;
+  background: rgba(28, 20, 16, 0.12);
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--frost), var(--ember), var(--sage));
+  transition: width 0.45s ease;
+}
+
+.meter-label {
+  margin: 0.45rem 0 0;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+  margin: 1.25rem 0 1.5rem;
+  animation: rise 0.75s ease-out 0.1s both;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid rgba(232, 220, 200, 0.35);
+  background: transparent;
+  color: var(--parchment);
+  padding: 0.55rem 1rem;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+button:hover:not(:disabled) {
+  background: rgba(232, 220, 200, 0.1);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+button.primary {
+  background: var(--ember);
+  border-color: var(--ember);
+  color: #fff8ec;
+}
+
+button.primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.sim-progress {
+  text-align: center;
+  color: var(--gold);
+}
+
+.markets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.market-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 1rem 1rem 1.1rem;
+  animation: rise 0.7s ease-out both;
+}
+
+.market-card:nth-child(2) {
+  animation-delay: 0.06s;
+}
+.market-card:nth-child(3) {
+  animation-delay: 0.12s;
+}
+
+.market-card h2 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.45rem;
+  margin: 0 0 0.25rem;
+}
+
+.market-card > p {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
+.outcomes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.outcome {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.35);
+  border: 1px solid transparent;
+  padding: 0.45rem 0.6rem;
+}
+
+.outcome.selected {
+  border-color: var(--ember);
+  background: rgba(181, 74, 42, 0.12);
+}
+
+.outcome.won {
+  box-shadow: inset 0 0 0 2px var(--sage);
+}
+
+.pool {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.65;
+  font-size: 0.85rem;
+}
+
+.settle,
+.log {
+  margin-top: 1.5rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 1rem;
+}
+
+.settle h2,
+.log h2 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  margin: 0 0 0.6rem;
+  font-size: 1.35rem;
+}
+
+.code {
+  margin: 0;
+  padding: 0.75rem;
+  overflow: auto;
+  font-size: 0.8rem;
+  background: rgba(28, 20, 16, 0.08);
+}
+
+.log ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+}
+
+.hint {
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+footer {
+  margin-top: 2rem;
+  text-align: center;
+  color: rgba(232, 220, 200, 0.55);
+  font-size: 0.85rem;
+}
+
+footer code {
+  color: var(--gold);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .houses {
+    grid-template-columns: 1fr;
+  }
+}

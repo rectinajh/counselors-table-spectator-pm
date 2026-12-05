@@ -1,0 +1,12 @@
+node_modules/
+web/node_modules/
+web/dist/
+.env
+.env.*
+!.env.example
+.keys/
+.DS_Store
+*.log
+.anchor/
+target/
+**/.venv/

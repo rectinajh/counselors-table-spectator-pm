@@ -1,0 +1,17 @@
+{
+  "name": "counselors-table-spectator-pm",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:web": "npm --prefix web run dev",
+    "build:web": "npm --prefix web run build",
+    "proxy:oracle": "node server/oracle-proxy.mjs",
+    "demo:endgame": "node scripts/demo-endgame.mjs",
+    "market:demo": "node scripts/market-demo.mjs"
+  },
+  "dependencies": {
+    "@solana/web3.js": "^1.98.0",
+    "bs58": "^6.0.0"
+  }
+}
