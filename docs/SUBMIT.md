@@ -11,7 +11,7 @@
 ## Checklist
 
 - [x] Project registered on Solana hackathon portal
-- [ ] Repo / demo link live (push public URL, then paste)
+- [x] Repo live — https://github.com/rectinajh/counselors-table-spectator-pm
 - [x] README Story / Problem / Solution filled
 - [ ] Short walkthrough (screen record: open → bet → simulate → resolve)
 - [x] Devnet tx evidence for market-demo — [`devnet-evidence.json`](devnet-evidence.json)
