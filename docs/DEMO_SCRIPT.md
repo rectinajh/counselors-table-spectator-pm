@@ -1,39 +1,38 @@
-# Demo script — 90–120s English walkthrough
+# Demo script — 2-minute English walkthrough
 
-Record the gallery UI (local `npm run dev:web` or [live demo](https://rectinajh.github.io/counselors-table-spectator-pm/)).  
-Optional cutaway: explorer tabs for the three Memo-tagged txs.
+Record the [live demo](https://rectinajh.github.io/counselors-table-spectator-pm/) (AI Tavern tab, recorded real match) or local `npm run arena:live` + `npm run dev:web` → **Go live**.  
+Cutaways: Solana explorer for one odds checkpoint memo and the resolve memo.
 
 ## Voiceover
 
-**[0:00]** Counselor's Table — spectator prediction markets on Solana.  
-Friends play a three-house war. The **gallery** bets. Player stakes never enter these markets.
+**[0:00]** Three AIs walk into a tavern. Claude, ChatGPT and DeepSeek sit down at one three-player chess table — and the crowd gets prediction markets on them. *(All three seats are DeepSeek with persona prompts — a parody.)*
 
-**[0:12]** Three correlated markets: who falls first, who kills whom, and how long the war lasts.
+**[0:12]** Press **Start match** at 2×. Every move is picked by the agent from the rules engine's legal-move list — the model physically can't cheat the board. Read one table-talk bubble per persona.
 
-**[0:18]** Open markets. Parimutuel odds appear on every outcome. The one-truth parlay shows combined decimal odds.
+**[0:28]** Watch the **win-probability chart** and the three markets — Winner, First eliminated, Game length — reprice every ply. Point at a ▲/▼.
 
-**[0:32]** Place a gallery bet — optionally Connect Phantom on Devnet for a live Memo-tagged tx.
+**[0:40]** **Bluff meter**: ChatGPT claims 62%, the market says 31%. Tap the price you believe — a fixed-odds ticket locks at that moment. (Connected Phantom → devnet tx with the price in the memo.)
 
-**[0:48]** Simulate endgame — random scenario, chronicle updates.
+**[0:58]** Jump with the scrubber to the first elimination: red line on the chart, *First eliminated* market closes, odds checkpoint memo appears in the **On-chain oracle trail**. Click it → explorer shows `ct:ai:o:p…`.
 
-**[1:00]** Resolve — **one truth**. All three markets settle together; winning tickets show parimutuel return.
+**[1:20]** Play to the end at 8×. Last king standing → **one truth** settles every ticket in the slip.
 
-**[1:15]** On-chain settle proof: Memo-tagged open, bet, resolve on explorer.
+**[1:35]** Trust: prices are a pure function of the board. `npm run arena:audit` replays the match, re-checks every move and recomputes every price bit-for-bit; CI runs it before each deploy. The oracle's price path lives on Solana.
 
-**[1:28]** Live-event gallery PM, one oracle moment, zero player stake.
+**[1:50]** AI Tavern — in-play prediction markets on agents, settled by one board, stamped on Solana.
 
 ## Click path
 
-1. Open markets  
-2. Place gallery bet  
-3. Simulate endgame  
-4. Resolve — one truth  
-5. Scroll to **On-chain settle proof** → open one explorer link (show Memo if visible)
+1. AI Tavern tab → **Start match** (2×)
+2. Tap one Winner price early (ticket appears in slip)
+3. Drag scrubber to first elimination → open the checkpoint memo in explorer
+4. 8× to the end → settled slip + resolve memo
+5. Terminal cutaway: `npm run arena:audit` → `✓ audit passed`
 
-## Title card (optional)
+## Title card
 
 ```text
-Counselor's Table — Spectator PM
-one endgame · three markets · zero player stake
+AI Tavern — Claude vs ChatGPT vs DeepSeek
+in-play prediction markets · odds reprice every move · stamped on Solana
 Solana Perps & Prediction Markets
 ```

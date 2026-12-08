@@ -11,3 +11,4 @@ docs/internal/
 .anchor/
 target/
 **/.venv/
+docs/arena-live-last.json

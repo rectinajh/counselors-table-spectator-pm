@@ -23,11 +23,18 @@ jobs:
         with:
           node-version: '20'
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            web/package-lock.json
+      - name: Audit recorded AI match (legal moves + reproducible odds)
+        run: |
+          npm ci
+          npm run arena:audit
       - name: Sync evidence into web/public
         run: |
           mkdir -p web/public
           cp docs/devnet-evidence.json web/public/devnet-evidence.json
+          cp docs/arena-match.json web/public/arena-match.json
       - name: Install & build
         working-directory: web
         env:
