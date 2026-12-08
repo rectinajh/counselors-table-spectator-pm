@@ -11,7 +11,7 @@ import {
   type Seat,
 } from '../rules/index'
 
-export const LEN_EDGES = [150, 300] as const
+export const LEN_EDGES = [200, 360] as const
 export const MARGIN = 0.06
 const T_WIN = 90
 const T_OUT = 60

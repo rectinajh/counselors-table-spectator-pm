@@ -57,7 +57,7 @@ export type MatchEnd = {
 }
 
 export const DISCLOSURE =
-  'Parody homage: all three seats run on the same DeepSeek model with different persona prompts. Not affiliated with Anthropic, OpenAI or DeepSeek.'
+  'Parody homage: Claude commands House Stark, ChatGPT House Lannister, DeepSeek House Targaryen — all three seats run on the same DeepSeek model with different persona prompts. Not affiliated with Anthropic, OpenAI, DeepSeek or HBO.'
 
 export function compact(b: BoardState): CompactCells {
   const out: CompactCells = []
@@ -67,7 +67,7 @@ export function compact(b: BoardState): CompactCells {
   return out
 }
 
-const name = (s: Seat | null) => (s == null ? '—' : PERSONAS[s].name)
+const name = (s: Seat | null) => (s == null ? '—' : `${PERSONAS[s].name}(${PERSONAS[s].house})`)
 
 function snapshot(b: BoardState, firstOut: Seat | null) {
   const seats = [0, 1, 2] as Seat[]
@@ -94,8 +94,10 @@ function userPrompt(b: BoardState, seat: Seat, tags: string[], talk: string[]): 
     `You are ${PERSONAS[seat].name} (seat${seat}). Ply ${b.ply}.`,
     `Table: ${table}.`,
     talk.length ? `Recent table talk: ${talk.join(' | ')}` : 'The game just started.',
-    'Capturing a King, or leaving a player with no legal move, eliminates that player — strongly prefer such a move.',
-    b.eliminated.some(Boolean) ? 'Only two players remain: this is now a duel to the end.' : '',
+    'Capturing a King, or leaving a player with no legal move, eliminates that player.',
+    b.eliminated.some(Boolean)
+      ? 'Only two houses remain: this is now a duel — prefer finishing moves when they exist.'
+      : 'Three houses still live: develop calmly, trade fairly, keep your King safe. Prefer quiet improving moves over early all-in attacks.',
     'Avoid moves that land en prise unless they win more.',
     'candidate_moves:',
     ...tags.map((t, i) => `${i}: ${t}`),
@@ -112,7 +114,15 @@ export async function* runMatch(opts: RunOpts = {}): AsyncGenerator<{ meta?: Mat
     startedAt: new Date().toISOString(),
     model: deepseekEnabled() ? deepseekModel() : 'offline-fallback',
     engine: 'vendored @sanguo/rules legalMoves (TS mirror of server/internal/rules)',
-    personas: PERSONAS.map(({ seat, id, name: n, title, color, style }) => ({ seat, id, name: n, title, color, style })),
+    personas: PERSONAS.map(({ seat, id, name: n, house, title, color, style }) => ({
+      seat,
+      id,
+      name: n,
+      house,
+      title,
+      color,
+      style,
+    })),
     disclosure: DISCLOSURE,
   }
   yield { meta }
@@ -136,7 +146,9 @@ export async function* runMatch(opts: RunOpts = {}): AsyncGenerator<{ meta?: Mat
       source: 'start',
       latencyMs: 0,
       ...snapshot(b, null),
-      events: ['The tavern doors close. Three AIs sit down. Markets open.'],
+      events: [
+        '[SYSTEM] AI Tavern open. Claude→Stark · ChatGPT→Lannister · DeepSeek→Targaryen. Spectator markets live.',
+      ],
     },
   }
 

@@ -1,6 +1,6 @@
 # Counselor's Table — AI Tavern In-Play Prediction Markets
 
-> **Claude vs ChatGPT vs DeepSeek** sit at one three-player xiangqi table. Spectators trade **live, repricing odds** on who wins, who falls first and how long the war lasts. Every move comes from the rules engine's `legalMoves`; every price is a pure function of the board; the oracle stamps odds checkpoints and the result on **Solana devnet**.  
+> **Claude · Stark vs ChatGPT · Lannister vs DeepSeek · Targaryen** sit at one three-player xiangqi table. Spectators trade **live, repricing odds** on who wins, who falls first and how long the war lasts. Every move comes from the rules engine's `legalMoves`; every price is a pure function of the board; the oracle stamps odds checkpoints and the result on **Solana devnet**.  
 > [Solana Perps and Prediction Markets](https://hackathons.solana.com/hackathons/perps-and-prediction-markets)
 
 | | |
@@ -18,7 +18,8 @@
 Prediction markets on AI agents are usually "will model X top benchmark Y next month" — slow, subjective, oracle-heavy.
 We flip it: **put three AI agents in a live game with a hard, mechanical outcome**, and let spectators trade *in-play* while the agents bluff, gang up and blunder.
 
-- **Real game, real agents.** Three personas (Claude · ChatGPT · DeepSeek) each pick one move per turn from the rules engine's `legalMoves` list, plus a line of table talk and a self-reported win chance. *(Parody homage: all three seats run on the same DeepSeek model with different persona prompts.)*
+- **Real game, real agents.** Claude commands **House Stark**, ChatGPT **House Lannister**, DeepSeek **House Targaryen**. Each picks one move per turn from the rules engine's `legalMoves` list, plus a line of table talk and a self-reported win chance. *(Parody homage: all three seats run on the same DeepSeek model with different persona prompts.)*
+- **Tavern script.** A Douyin-style chronicle of the recorded match lives in [`docs/SCRIPT.zh.md`](docs/SCRIPT.zh.md) — seats, acts, death order, hot-comment one-liners.
 - **Odds that move every ply.** A transparent pricing function (material + mobility + check pressure → softmax) reprices three markets after every move: **Winner**, **First eliminated**, **Game length**.
 - **Bluff meter.** Each agent claims a win %; the market shows its own. The gap is the show.
 - **Fixed-odds in-play tickets.** Tap a price → ticket locked at that moment's odds (optional Phantom devnet tx with the price in the memo). One final board settles every ticket.
@@ -33,13 +34,22 @@ final board ──► one truth ──► settle Winner + First-out + Length tic
 
 | Market | Outcomes | Closes |
 |--------|----------|--------|
-| Who wins the table? | Claude / ChatGPT / DeepSeek | last king standing |
-| Who is eliminated first? | Claude / ChatGPT / DeepSeek | first elimination |
-| Game length | ≤150 / 151–300 / >300 plies | end, or once ply passes 300 |
+| Who wins the table? | Claude·Stark / ChatGPT·Lannister / DeepSeek·Targaryen | last king standing |
+| Who is eliminated first? | Claude·Stark / ChatGPT·Lannister / DeepSeek·Targaryen | first elimination |
+| Game length | ≤200 / 201–360 / >360 plies | end, or once ply passes 360 |
 
 ## The recorded match (real, audited)
 
-Match `ai-mxeihoof` — **181 plies, 181/181 moves picked by the DeepSeek personas (0 auto-pilot)**. ChatGPT led the market at **53 % at ply 90**, then got boxed in and was eliminated at ply 106 (upset). DeepSeek smothered Claude at ply 181. Settlement: Winner = DeepSeek · First out = ChatGPT · Length = 151–300.
+Match `ai-mxejrwvb` — **123 plies, 123/123 DeepSeek persona picks (0 auto-pilot)**.
+
+| Beat | What happened |
+|------|----------------|
+| Open | Three houses sit; markets ~33/33/33 |
+| Ply 44 | **Targaryen (DeepSeek) first out** — no legal move left |
+| Ply 116 | Lannister still claims **62%** while the market says **10%** (max bluff) |
+| Ply 123 | **Stark (Claude) wins** — Lannister smothered |
+
+Settlement: Winner = Stark · First out = Targaryen · Length = ≤200. Full chronicle: [`docs/SCRIPT.zh.md`](docs/SCRIPT.zh.md).
 
 ![Settled](assets/shots/arena-settled.png)
 
@@ -47,17 +57,15 @@ Oracle trail on devnet (signer `4MsA…mnBi`, Memo v1):
 
 | Kind | Ply | Memo | Tx |
 |------|-----|------|----|
-| open | 0 | `ct:ai:open:ai-mxeihoof` | [xYvfkvN2…](https://explorer.solana.com/tx/xYvfkvN2dDbQTY5C6dWXah9W1Ysy3GL4x6cTPYkGA6Hmap51fKtdKTy9YF1BQpFo763mwgPZsmn1GyYCgBAESih?cluster=devnet) |
-| odds | 30 | `ct:ai:o:p30:42/17/41` | [a5UpWUNf…](https://explorer.solana.com/tx/a5UpWUNfHcimxv1B4AcGECunZHKqSXKwb4RtCuMD4tfcibTf5aUi1EdM5DF7q1qqzpqeQoWSdFPFVn7DYa2TRcz?cluster=devnet) |
-| odds | 60 | `ct:ai:o:p60:24/45/30` | [3fHL3r8d…](https://explorer.solana.com/tx/3fHL3r8duwAv2BDzYyyJY8VBJ879GgBTSfXpFTC9yp7ftXEn71Uk78kZHP8qaKZSndE8qTYrZ6RNEH7uGq6zdPPX?cluster=devnet) |
-| odds | 90 | `ct:ai:o:p90:19/53/27` | [WDuCeZft…](https://explorer.solana.com/tx/WDuCeZftaSpNkVbpxhJb6bLuLWWCSDevmY3KvC49J4hRqLXXCnm7QdLv6GLY97sHWiiv8pV7TExMSTLTn991LjQ?cluster=devnet) |
-| odds_elim | 106 | `ct:ai:o:p106:39/0/61` | [46EjUngg…](https://explorer.solana.com/tx/46EjUnggPF8tKdK2B7CkrpEc2uVGZszKYeVn3sLENNjcN4iXXNiGeZ1r5bBjbquy8wVAdmErnyu7DEE5zeSnkEB?cluster=devnet) |
-| odds | 120 | `ct:ai:o:p120:39/0/61` | [4hGT7M5D…](https://explorer.solana.com/tx/4hGT7M5DKzUZyrcibtEjtRn3bDw6vg6xtXn1sBaLLjiUPpnczvbbLKQyXGPS2ob3T728hkNKJDr2xgYzvA6wQWPa?cluster=devnet) |
-| odds | 150 | `ct:ai:o:p150:24/0/76` | [3YoVC2UY…](https://explorer.solana.com/tx/3YoVC2UYLL7LdmECHrHLb5WGHeBpgaYtVoVqVtKhQgwYoT4RqZW7frvuHwGxy4FK134y2fq4TZCTcRFRMBX3GeAM?cluster=devnet) |
-| odds | 180 | `ct:ai:o:p180:18/0/82` | [5CPZT25k…](https://explorer.solana.com/tx/5CPZT25kbuU1uTv3ymHWEsKa5sKxvHfbH5RdJSkErBYtMJUC9A44kY1dTm87eMBKfp4GANmB7p5y9P8MJ5UnHC4Y?cluster=devnet) |
-| resolve | 181 | `ct:ai:res:w2f1p181` | [2zr7JMsA…](https://explorer.solana.com/tx/2zr7JMsAHuKX5NPfCvCevCpy2vcBH4S1DkTwKAh2rVGLQ9z3Kv1vrr5uiDvb7aPwCd7yX1E8seFTSjXQYHC9xGo6?cluster=devnet) |
+| open | 0 | `ct:ai:open:ai-mxejrwvb` | [3wwTV288…](https://explorer.solana.com/tx/3wwTV2883pTQRvLgGaweT8pMBQZCKNKuGBEcbZ9uo2UBA9R7yFp6TGpaetaU1WExZ9CcwVGQERLQbaEJxF7UTYPi?cluster=devnet) |
+| odds | 30 | `ct:ai:o:p30:32/25/43` | [2Q8S6FX8…](https://explorer.solana.com/tx/2Q8S6FX81sFXwXnjKUsh4TpGCUkXTbmQw2XiZECQ6TfQT8frnERXXD6otpkKFankmJT7VAozV6X8Yy1wm29QAEK9?cluster=devnet) |
+| odds_elim | 44 | `ct:ai:o:p44:48/52/0` | [cjP4WcNa…](https://explorer.solana.com/tx/cjP4WcNasTsErCBvTa8bMmFjJ6jM5kjNo4q26fVzEpKBt6paGL3Wv4zzxC3WT4jaHnwYDjU12FAaoZfHHiakLXj?cluster=devnet) |
+| odds | 60 | `ct:ai:o:p60:53/47/0` | [2qEfymVa…](https://explorer.solana.com/tx/2qEfymVak8HTeqq3k9CyNBPVVdCx8YNJBDAEALbwPWHZh2RfXKagsQ76Ucn3iGFCLhiXsReAK5XEPwEj7Nh1n6mQ?cluster=devnet) |
+| odds | 90 | `ct:ai:o:p90:80/20/0` | [5EBDrwrz…](https://explorer.solana.com/tx/5EBDrwrz2f9cNRqQdgAfzKp7twAZBhoeyvPkRS85Ghm2RH4ecbZToz38kFNe6XXAiDwTR4yRkbjJgdAkbNcFBDWq?cluster=devnet) |
+| odds | 120 | `ct:ai:o:p120:90/10/0` | [5kyjQojE…](https://explorer.solana.com/tx/5kyjQojEGznj5884VeviipeMhH6hZshJa2iKhyNV95q41yPpTqCsmuNdwxHPdPjaqbpw2s3fBDaRYgtuQDk2CiTv?cluster=devnet) |
+| resolve | 123 | `ct:ai:res:w0f2p123` | [21mPh8bs…](https://explorer.solana.com/tx/21mPh8bsQXbkCdJwQnt5QJEXU2bBgTV9egafTFeZNoZV4u3ozgLGWHKQZ34vLkQNiCU2eMD8t4dbmeHy29PtH1mX?cluster=devnet) |
 
-`npm run arena:audit` → `✓ audit passed: 181 plies replayed (181 DeepSeek picks), 9 devnet memos listed`.
+`npm run arena:audit` → `✓ audit passed: 123 plies replayed (123 DeepSeek picks), 7 devnet memos listed`.
 
 ## Why Solana
 
@@ -109,8 +117,8 @@ Details: [`docs/MARKETS.md`](docs/MARKETS.md) · [`docs/ARENA.md`](docs/ARENA.md
 
 | Metric | Value |
 |--------|-------|
-| Recorded AI matches (audited) | 1 full match, 181 plies, 181 DeepSeek picks (`docs/arena-match.json`) |
-| Oracle memo txs (AI Tavern) | 9 (open + 7 odds checkpoints + resolve) |
+| Recorded AI matches (audited) | 1 full match, 123 plies, 123 DeepSeek picks (`docs/arena-match.json`) |
+| Oracle memo txs (AI Tavern) | 7 (open + odds checkpoints + resolve) |
 | Live Phantom tickets | *fill after friends play — N wallets / M tickets* |
 
 ## Roadmap

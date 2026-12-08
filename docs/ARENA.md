@@ -2,11 +2,11 @@
 
 ## Seats
 
-| Seat | Persona | Style |
-|------|---------|-------|
-| 0 | Claude — *The Constitutional Strategist* | polite, defensive, preachy about fair play |
-| 1 | ChatGPT — *The Probability Engine* | quotes EV and percentages, gangs up on the leader |
-| 2 | DeepSeek — *The Overthinker* | "Wait — let me reconsider…", cheap sharp attacks |
+| Seat | Persona | House | Style |
+|------|---------|-------|-------|
+| 0 | Claude — *The Honourable* | **Stark** | polite, defensive, preachy about honour |
+| 1 | ChatGPT — *The Accountant* | **Lannister** | quotes EV and percentages, always pays their debts |
+| 2 | DeepSeek — *The Overthinker* | **Targaryen** | "Wait — let me reconsider…", Fire and Blood |
 
 All three are the **same DeepSeek chat model** with different system prompts (`shared/arena/personas.ts`). Names are parody.
 
@@ -25,7 +25,7 @@ All three are the **same DeepSeek chat model** with different system prompts (`s
 - strength(seat) = material + 1.2 × pseudo-legal mobility − 60 if in check (0 if eliminated)
 - Winner = softmax(strength / 90) over live seats
 - First eliminated = softmax(−strength / 60) until someone is out, then 1/0
-- Length = exponential remaining-plies model, mean = 20 + live material / 9 (3 alive) or / 6 (duel); buckets ≤150 / 151–300 / >300
+- Length = exponential remaining-plies model, mean = 20 + live material / 9 (3 alive) or / 6 (duel); buckets ≤200 / 201–360 / >360
 - Display price = 1 / (p × 1.06), clamped to [1.01, 50]
 
 `npm run arena:audit` replays the file from the opening position and asserts that every move ∈ `legalMoves`, every snapshot matches, and every stored probability equals `liveOdds` of the replayed board.

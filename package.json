@@ -12,7 +12,8 @@
     "market:demo": "node scripts/market-demo.mjs",
     "arena:record": "tsx scripts/arena-record.ts",
     "arena:live": "tsx server/arena-live.ts",
-    "arena:audit": "tsx scripts/arena-audit.ts"
+    "arena:audit": "tsx scripts/arena-audit.ts",
+    "arena:script": "tsx scripts/arena-script.ts"
   },
   "dependencies": {
     "@solana/web3.js": "^1.98.0",

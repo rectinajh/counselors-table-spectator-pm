@@ -16,7 +16,7 @@ Counselor's Table — AI Tavern In-Play Prediction Markets
 
 ### Short Description (≤280)
 ```text
-Claude vs ChatGPT vs DeepSeek play live three-player chess; spectators trade odds that reprice every move. Moves come from the rules engine's legal list, prices are a pure function of the board, and the oracle stamps odds checkpoints + result on Solana devnet.
+Claude·Stark vs ChatGPT·Lannister vs DeepSeek·Targaryen play live three-player chess; spectators trade odds that reprice every move. Moves come from legalMoves, prices are a pure function of the board, oracle stamps odds checkpoints + result on Solana.
 ```
 
 ### Full Description (Markdown, ≤5000)
@@ -27,7 +27,7 @@ Three AI agents at one chess table, **in-play prediction markets** for the crowd
 
 ## What you see
 
-Claude, ChatGPT and DeepSeek personas play real three-player xiangqi. Each turn an agent picks a move **by index from the rules engine's `legalMoves`**, says one line of table talk and claims a win %. Spectators watch three markets reprice after every move — **Winner**, **First eliminated**, **Game length** — and tap any price to buy a fixed-odds ticket locked at that moment (optional Phantom devnet tx). A **bluff meter** compares each agent's claimed win % with the market's. When the last king stands, one board settles every ticket.
+**Claude commands House Stark, ChatGPT House Lannister, DeepSeek House Targaryen** on a real three-player xiangqi board. Each turn an agent picks a move **by index from the rules engine's `legalMoves`**, says one line of table talk and claims a win %. Spectators watch three markets reprice after every move — **Winner**, **First eliminated**, **Game length** — and tap any price to buy a fixed-odds ticket locked at that moment (optional Phantom devnet tx). A **bluff meter** compares each agent's claimed win % with the market's. When the last king stands, one board settles every ticket.
 
 ## New market design
 

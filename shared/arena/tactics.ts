@@ -86,18 +86,21 @@ function nextSeat(b: BoardState, seat: Seat): Seat | null {
 export function rankCandidates(b: BoardState, seat: Seat, moves: LegalMove[]): Candidate[] {
   const alive = b.eliminated.filter((e) => !e).length
   const opp = nextSeat(b, seat)
-  // Duel endgame vs a thin defender: reward squeezing the next seat's mobility.
-  const squeeze = alive === 2 && opp != null && material(b, opp) <= 160
+  // Keep midgames longer: only squeeze a thin duel endgame (not every check).
+  const squeeze = alive === 2 && opp != null && material(b, opp) <= 110
   const oppMovesBefore = squeeze && opp != null ? legalMoves(b, opp).length : 0
+  const early = b.ply < 120
+  const threeWay = alive === 3
   const out: Candidate[] = moves.map((m) => {
     const piece = b.cells[m.from.x].piece
     const capturedSeat = (b.cells[m.to.x].seat ?? null) as Seat | null
     const after = afterMoveForCheck(b, seat, m.from, m.to)
     const givesCheck = checksAfter(after, seat)
     const hanging = attackedBy(after, seat, m.to.x).length > 0
-    let score = value(m.capture)
-    if (hanging) score -= value(piece) * 0.9
-    score += givesCheck.length * 25
+    // Three-way: prefer solid development over early bloodbaths.
+    let score = value(m.capture) * (threeWay && m.capture !== Piece.General ? 0.65 : 1)
+    if (hanging) score -= value(piece) * (threeWay ? 1.35 : 0.9)
+    score += givesCheck.length * (threeWay ? 6 : 22)
     let smothers = false
     if (opp != null && !after.eliminated[opp] && (givesCheck.includes(opp) || squeeze)) {
       const left = legalMoves(after, opp).length
@@ -105,13 +108,18 @@ export function rankCandidates(b: BoardState, seat: Seat, moves: LegalMove[]): C
         smothers = true
         score += 900
       } else if (squeeze) {
-        score += (oppMovesBefore - left) * 6
+        score += (oppMovesBefore - left) * 4
       }
     }
     const wasAttacked = attackedBy(b, seat, m.from.x).length > 0
-    if (wasAttacked && !hanging) score += value(piece) * 0.6
-    if (piece === Piece.General && m.capture === Piece.Empty) score -= 8
-    score += Math.random() * 6
+    if (wasAttacked && !hanging) score += value(piece) * 0.7
+    if (piece === Piece.General && m.capture === Piece.Empty) score -= 10
+    if (early && m.capture === Piece.Empty && !givesCheck.length && !hanging) {
+      if (piece === Piece.Horse || piece === Piece.Cannon || piece === Piece.Chariot || piece === Piece.Soldier) score += 6
+    }
+    // Don't open the King early.
+    if (threeWay && piece === Piece.General) score -= 15
+    score += Math.random() * 22
     const bits: string[] = [`${PIECE_NAME[piece]} ${m.from.x}->${m.to.x}`]
     if (m.capture !== Piece.Empty) bits.push(`captures ${PIECE_NAME[m.capture]}(seat${capturedSeat})`)
     if (givesCheck.length) bits.push(`checks seat${givesCheck.join('+')}`)

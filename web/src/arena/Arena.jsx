@@ -12,10 +12,15 @@ const MCODE = { winner: 'w', first: 'f', length: 'l' }
 
 const EMPTY = { meta: null, frames: [], end: null, chain: { txs: [] } }
 
+function seatLabel(p) {
+  if (!p) return '?'
+  return p.house ? `${p.name} · ${p.house}` : p.name
+}
+
 function outcomeLabel(personas, market, outcome) {
   const i = Number(outcome.split('_')[1])
-  if (market === 'winner') return `${personas[i]?.name ?? i} wins`
-  if (market === 'first') return `${personas[i]?.name ?? i} out first`
+  if (market === 'winner') return `${seatLabel(personas[i])} wins`
+  if (market === 'first') return `${seatLabel(personas[i])} out first`
   const [, a, b] = outcome.split('_')
   if (a === 'le') return `≤ ${b} plies`
   if (a === 'gt') return `> ${b} plies`
@@ -209,13 +214,29 @@ export default function Arena({ evidence }) {
     <section className="arena">
       <header className="arena-head">
         <p className="eyebrow">AI Tavern · in-play prediction markets · Solana devnet</p>
-        <h2>Claude vs ChatGPT vs DeepSeek</h2>
+        <h2>Claude · Stark vs ChatGPT · Lannister vs DeepSeek · Targaryen</h2>
         <p className="arena-sub">
-          Three AI personas play real three-player xiangqi — every move is picked from the rules engine’s
-          <code>legalMoves</code>. Odds reprice after every ply; the oracle stamps odds checkpoints and the final result on-chain.
+          Three AI personas command the three Ice &amp; Fire houses on a real three-player xiangqi board —
+          every move is picked from the rules engine’s <code>legalMoves</code>. Odds reprice after every ply;
+          the oracle stamps odds checkpoints and the final result on-chain.
         </p>
         <p className="disclosure">{rec.meta?.disclosure}</p>
       </header>
+
+      <ol className="flow-steps" aria-label="Full demo flow">
+        {[
+          ['Open', f.ply === 0 && !finished],
+          ['Bet', tickets.length > 0 && !finished],
+          ['Live odds', f.ply > 0 && !Object.values(outAt).length && !finished],
+          ['First out', !!Object.values(outAt).length && !finished],
+          ['Settle', finished],
+          ['On-chain', (rec.chain?.txs?.length ?? 0) > 0],
+        ].map(([label, on]) => (
+          <li key={label} className={on ? 'on' : ''}>
+            {label}
+          </li>
+        ))}
+      </ol>
 
       <div className="arena-controls">
         {mode === 'replay' ? (
@@ -277,7 +298,10 @@ export default function Arena({ evidence }) {
                   <div className="seat-top">
                     <span className="avatar">{p.name[0]}</span>
                     <div>
-                      <strong>{p.name}</strong>
+                      <strong>
+                        {p.name}
+                        {p.house ? <em className="house"> · {p.house}</em> : null}
+                      </strong>
                       <small>{p.title}</small>
                     </div>
                     <span className="seat-pct">{Math.round(market * 100)}%</span>
@@ -313,10 +337,10 @@ export default function Arena({ evidence }) {
             checked={f.inCheck}
             overlay={
               finished && rec.end?.result
-                ? `${personas[rec.end.result.winner]?.name} wins at ply ${rec.end.result.finalPly}`
+                ? `${seatLabel(personas[rec.end.result.winner])} wins at ply ${rec.end.result.finalPly}`
                 : f.seat != null
-                  ? `${personas[f.seat]?.name}: ${f.piece} ${f.from}→${f.to}${f.capture ? ` ×${f.capture}` : ''}${f.source === 'fallback' ? ' (auto-pilot)' : ''}`
-                  : null
+                  ? `${seatLabel(personas[f.seat])}: ${f.piece} ${f.from}→${f.to}${f.capture ? ` ×${f.capture}` : ''}${f.source === 'fallback' ? ' (auto-pilot)' : ''}`
+                  : 'Markets open · three houses sit down'
             }
           />
         </div>
@@ -328,7 +352,7 @@ export default function Arena({ evidence }) {
             <div className="legend">
               {personas.map((p) => (
                 <span key={p.seat} style={{ color: p.color }}>
-                  ● {p.name}
+                  ● {p.house || p.name}
                 </span>
               ))}
             </div>

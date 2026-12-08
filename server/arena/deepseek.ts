@@ -44,7 +44,7 @@ export async function askDeepSeek(messages: ChatMsg[]): Promise<{ reply: DeepSee
         model: MODEL,
         messages,
         max_tokens: 120,
-        temperature: 0.8,
+        temperature: 0.95,
         response_format: { type: 'json_object' },
         thinking: { type: 'disabled' },
       }),
