@@ -16,7 +16,7 @@ From the event page + [how-it-works](https://hackathons.solana.com/how-it-works)
 - [x] Project registered on Solana hackathon portal
 - [x] GitHub repo (public) — https://github.com/rectinajh/counselors-table-spectator-pm
 - [x] Live demo — https://rectinajh.github.io/counselors-table-spectator-pm/
-- [x] Pitch video ≤3 min — [ai-tavern-demo.mp4](https://github.com/rectinajh/counselors-table-spectator-pm/releases/download/demo-v1/ai-tavern-demo.mp4) (1m41s)
+- [x] Pitch video ≤3 min — [ai-tavern-demo.mp4](https://github.com/rectinajh/counselors-table-spectator-pm/releases/download/demo-v1/ai-tavern-demo.mp4) (77s)
 - [ ] Prefer also upload same mp4 to YouTube/Loom unlisted — **human** (if form wants a stream player)
 - [x] README: Story / Problem / Solution / Why Solana / Built during hackathon
 - [x] Full Description says what is new vs pre-existing rules engine

@@ -14,7 +14,7 @@ Primary track only. **Not** claiming Spark / PREDICT pm-AMM.
 | Criterion | Self | Evidence |
 |-----------|------|----------|
 | Real user + problem | **Strong wedge** | People already watch AI agents play; “will model X win benchmark Y” markets are slow and subjective. We put agents in a **live game with a mechanical outcome** and let spectators trade **in-play**. Players’ table stakes never enter. |
-| Working end-to-end demo | **Yes** | Live Pages demo + recorded audited match `ai-mxejrwvb` (123 plies). Flow: open → buy tickets → live odds / bluff meter → first-out → settle → on-chain memos → `arena:audit`. Pitch video 1m41s. |
+| Working end-to-end demo | **Yes** | Live Pages demo + recorded audited match `ai-mxejrwvb` (123 plies). Flow: open → buy tickets → live odds / bluff meter → first-out → settle → on-chain memos → `arena:audit`. Pitch video 77s. |
 | Why Solana | **Explicit** | Per-ply cadence needs cheap, fast writes. Odds checkpoints + resolve as Memo txs (~1s, fractions of a cent) give a **public, tamper-evident price path**, not only a final result. Helius Devnet RPC. |
 | Execution quality | **Solid strip** | Pure pricing fn, fixed-odds tickets, settlement, oracle trail, CI audit. Honest: play-money chips + **devnet memo proof**, not a mainnet outcome-token AMM. |
 | What’s new this week | **Pinned** | AI Tavern (3 personas, SSE live, replay/scrub, bluff meter), in-play pricing + tickets, oracle memos + `arena:audit` in CI, Gallery one-truth markets. **Not** scored: pre-existing three-player xiangqi rules (vendored read-only). |

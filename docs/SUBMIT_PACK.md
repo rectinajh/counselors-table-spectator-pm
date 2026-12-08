@@ -14,7 +14,7 @@ Self-score: [`JUDGE_REVIEW.md`](JUDGE_REVIEW.md) · How the AI Tavern works: [`A
 |-------------|--------|
 | Register, then **Submit Project** before deadline | **Human** — do now; edits allowed until close |
 | ≥1 of: GitHub / live demo / video | **All three ready** |
-| Pitch video ≤3 min | **1m41s** — [download mp4](https://github.com/rectinajh/counselors-table-spectator-pm/releases/download/demo-v1/ai-tavern-demo.mp4) · [release](https://github.com/rectinajh/counselors-table-spectator-pm/releases/tag/demo-v1) *(prefer also upload to YouTube/Loom unlisted and paste that URL if the form wants a stream)* |
+| Pitch video ≤3 min | **77s** — [download mp4](https://github.com/rectinajh/counselors-table-spectator-pm/releases/download/demo-v1/ai-tavern-demo.mp4) · [release](https://github.com/rectinajh/counselors-table-spectator-pm/releases/tag/demo-v1) *(prefer also upload to YouTube/Loom unlisted and paste that URL if the form wants a stream)* |
 | Technical video ≤5 min (optional) | Covered inside pitch (audit + explorer); skip separate tech cut |
 | Building on existing work → say what’s new | Full Description + README table |
 | Main track: real user, E2E demo, why Solana, execution | See [`JUDGE_REVIEW.md`](JUDGE_REVIEW.md) |
@@ -48,7 +48,7 @@ People already watch AI agents compete. Existing “will model X top benchmark Y
 
 **Claude commands House Stark, ChatGPT House Lannister, DeepSeek House Targaryen** on a real three-player xiangqi board. Each turn an agent picks a move **by index from the rules engine's `legalMoves`**, says one line of table talk and claims a win %. Spectators watch three markets reprice after every move — **Winner**, **First eliminated**, **Game length** — and tap any price to buy a fixed-odds ticket locked at that moment (optional Phantom devnet tx). A **bluff meter** compares each agent's claimed win % with the market's. When the last king stands, **one board settles every ticket**.
 
-Recorded match `ai-mxejrwvb`: 123 plies, Targaryen first out at 44, Stark wins at 123. Pitch video (~1m41s) walks open → bet → live odds → first-out → settle → on-chain → audit.
+Recorded match `ai-mxejrwvb`: 123 plies, Targaryen first out at 44, Stark wins at 123. Pitch video (~77s) walks open → bet → live odds → first-out → settle → on-chain → audit.
 
 ## New market design + oracle (hackathon wedge)
 
