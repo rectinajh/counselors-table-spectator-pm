@@ -15,10 +15,14 @@
 - [x] Repo live — https://github.com/rectinajh/counselors-table-spectator-pm
 - [x] README Story / Problem / Solution / Why Solana / Built during hackathon
 - [x] Live demo — https://rectinajh.github.io/counselors-table-spectator-pm/ (enable Pages after first workflow)
-- [ ] Short walkthrough video (record with DEMO_SCRIPT.md)
+- [ ] Short walkthrough video (record with DEMO_SCRIPT.md) — **human**
 - [x] Devnet Memo-tagged evidence — [`devnet-evidence.json`](devnet-evidence.json)
+- [x] Parimutuel odds + random scenarios + one-truth parlay in UI
+- [x] Optional Phantom Devnet bet from gallery
 - [x] Explicit note: **spectator markets only; no player stake**
 - [x] Bounty: Helius OK · **not** Spark
+- [ ] Portal formal Submit (human — do ASAP; edits allowed until deadline)
+- [ ] Fill traction N wallets / M bets after friends play
 
 ## Evidence (devnet, Memo-tagged)
 

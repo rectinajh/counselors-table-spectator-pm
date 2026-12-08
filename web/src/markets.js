@@ -36,23 +36,102 @@ export const MARKET_DEFS = [
   },
 ]
 
+/** Seed liquidity so odds are defined before the first bet. */
+export const SEED = 20
+
 export function emptyPools() {
   const pools = {}
   for (const m of MARKET_DEFS) {
-    pools[m.id] = Object.fromEntries(m.outcomes.map((o) => [o.id, 0]))
+    pools[m.id] = Object.fromEntries(m.outcomes.map((o) => [o.id, SEED]))
   }
   return pools
 }
 
-/** Fast-forward demo endgame (matches scripts/demo-endgame scenario 1). */
-export function simulateEndgame() {
+export function marketTotal(pool) {
+  return Object.values(pool).reduce((s, n) => s + n, 0)
+}
+
+/** Parimutuel: share of pool → implied prob; decimal odds = total / outcome. */
+export function outcomeOdds(pool, outcomeId) {
+  const total = marketTotal(pool)
+  const share = pool[outcomeId] || 0
+  if (total <= 0 || share <= 0) {
+    return { pct: 0, decimal: null, share, total }
+  }
   return {
-    roomId: `web-demo-${Date.now()}`,
+    pct: (share / total) * 100,
+    decimal: total / share,
+    share,
+    total,
+  }
+}
+
+/** Winner ticket payout under parimutuel (stake * total / winningShare). */
+export function ticketPayout(pool, outcomeId, stake) {
+  const { share, total } = outcomeOdds(pool, outcomeId)
+  if (!share || !stake) return 0
+  return (stake * total) / share
+}
+
+/** Combined decimal odds for a three-leg one-truth parlay. */
+export function parlayOdds(pools, picks) {
+  let combo = 1
+  const legs = []
+  for (const m of MARKET_DEFS) {
+    const oid = picks[m.id]
+    const { decimal, pct } = outcomeOdds(pools[m.id], oid)
+    if (!decimal) return { combo: null, legs: [] }
+    combo *= decimal
+    legs.push({ market: m.id, outcome: oid, decimal, pct })
+  }
+  return { combo, legs }
+}
+
+const SCENARIOS = [
+  {
+    name: 'Lannister first, Targaryen kill, mid war',
     eliminated: [false, true, false],
     firstEliminated: 1,
     kill: { killer: 2, victim: 1 },
     ply: 47,
     winner: null,
+  },
+  {
+    name: 'Stark first, Lannister kill, short war',
+    eliminated: [true, false, false],
+    firstEliminated: 0,
+    kill: { killer: 1, victim: 0 },
+    ply: 22,
+    winner: null,
+  },
+  {
+    name: 'Targaryen first, Stark kill, long war',
+    eliminated: [false, false, true],
+    firstEliminated: 2,
+    kill: { killer: 0, victim: 2 },
+    ply: 71,
+    winner: null,
+  },
+  {
+    name: 'Stark first, Targaryen kill, mid war',
+    eliminated: [true, false, true],
+    firstEliminated: 0,
+    kill: { killer: 2, victim: 0 },
+    ply: 55,
+    winner: 1,
+  },
+]
+
+export function simulateEndgame() {
+  const s = SCENARIOS[Math.floor(Math.random() * SCENARIOS.length)]
+  return {
+    roomId: `web-demo-${Date.now()}`,
+    eliminated: [...s.eliminated],
+    firstEliminated: s.firstEliminated,
+    kill: { ...s.kill },
+    ply: s.ply,
+    winner: s.winner,
+    scenario: s.name,
   }
 }
 
@@ -68,10 +147,10 @@ export function mapWinnersLocal(endgame) {
   return { firstEliminated: first, kill, plyBucket }
 }
 
-/** Short war chronicle for the gallery (not raw JSON). */
 export function chronicleLines(endgame) {
   if (!endgame) return []
   const lines = []
+  if (endgame.scenario) lines.push(`Scenario: ${endgame.scenario}`)
   if (endgame.firstEliminated != null) {
     lines.push(`${HOUSES[endgame.firstEliminated]} falls first.`)
   }
@@ -90,4 +169,16 @@ export function outcomeLabel(outcomeId) {
     if (hit) return hit.label
   }
   return outcomeId
+}
+
+export function shortPickCode(outcomeId) {
+  if (outcomeId.startsWith('first_')) return `f${outcomeId.slice(-1)}`
+  if (outcomeId.startsWith('kill_')) {
+    const [, a, b] = outcomeId.split('_')
+    return `k${a}${b}`
+  }
+  if (outcomeId === 'ply_le_30') return 'p30'
+  if (outcomeId === 'ply_31_60') return 'p3160'
+  if (outcomeId === 'ply_gt_60') return 'p60'
+  return outcomeId.slice(0, 8)
 }

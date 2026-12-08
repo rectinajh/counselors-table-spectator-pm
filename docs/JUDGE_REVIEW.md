@@ -9,9 +9,9 @@ Event: [Perps and Prediction Markets](https://hackathons.solana.com/hackathons/p
 | Criterion | Score (self) | Notes |
 |-----------|--------------|-------|
 | Real user + problem | **Strong wedge** | Gallery wants skin in a live three-house war; players must not risk table bank → spectator-only markets. |
-| Working end-to-end demo | **Good / hardening** | UI open→bet→simulate→resolve + oracle + tagged Solana settle proof. Gallery pools are demo units; chain proof is separate but linked in UI. |
-| Why Solana | **Must be explicit** | Fast multi-market settle after one endgame; cheap tagged txs; fits live-event cadence. See README. |
-| Execution quality | **Solid strip** | Clear markets encoding, oracle validation, Memo-tagged open/bet/resolve. Not a full on-chain AMM (honest). |
+| Working end-to-end demo | **Hardened** | UI open→bet→simulate→resolve + parimutuel odds + one-truth parlay + optional Phantom Devnet bet + Memo settle proof in UI. |
+| Why Solana | **Explicit** | Fast multi-market settle; Memo tags; optional Phantom bet. See README. |
+| Execution quality | **Solid strip** | Odds, random scenarios, parlay, oracle validation, Memo-tagged open/bet/resolve. Not a full on-chain AMM (honest). |
 | What’s new in hackathon | **Pinned** | Spectator PM + oracle + Solana settle demo. Not Celo DeskEscrow / hire / Altana. |
 
 ## Gaps we own (do not oversell)

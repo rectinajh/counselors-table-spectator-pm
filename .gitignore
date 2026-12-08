@@ -5,6 +5,7 @@ web/dist/
 .env.*
 !.env.example
 .keys/
+docs/internal/
 .DS_Store
 *.log
 .anchor/

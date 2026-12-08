@@ -10,15 +10,17 @@ Friends play a three-house war. The **gallery** bets. Player stakes never enter 
 
 **[0:12]** Three correlated markets: who falls first, who kills whom, and how long the war lasts.
 
-**[0:22]** Open markets. Place a gallery bet on Lannister first out, Targaryen kills Lannister, and 31–60 plies.
+**[0:18]** Open markets. Parimutuel odds appear on every outcome. The one-truth parlay shows combined decimal odds.
 
-**[0:40]** Simulate endgame — fast-forward the off-chain board.
+**[0:32]** Place a gallery bet — optionally Connect Phantom on Devnet for a live Memo-tagged tx.
 
-**[0:55]** Resolve — **one truth**. The same endgame settles all three markets at once.
+**[0:48]** Simulate endgame — random scenario, chronicle updates.
 
-**[1:10]** On-chain settle proof on Solana **devnet**: Memo-tagged open, bet, and resolve — links in the UI and in `docs/devnet-evidence.json`.
+**[1:00]** Resolve — **one truth**. All three markets settle together; winning tickets show parimutuel return.
 
-**[1:25]** That's the wedge: live-event gallery PM, one oracle moment, zero player stake.
+**[1:15]** On-chain settle proof: Memo-tagged open, bet, resolve on explorer.
+
+**[1:28]** Live-event gallery PM, one oracle moment, zero player stake.
 
 ## Click path
 

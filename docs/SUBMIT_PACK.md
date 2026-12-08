@@ -16,35 +16,35 @@ Counselor's Table — Spectator Prediction Markets
 
 ### Short Description (≤280)
 ```text
-Polymarket-style gallery for a live three-house war: bet who falls first, who kills whom, and how long it lasts. One endgame oracle resolves all three markets on Solana. Player stakes never enter — spectators only.
+Gallery prediction markets for a live three-house war: bet who falls first, who kills whom, and how long it lasts. One endgame oracle resolves all three on Solana (parimutuel + optional Phantom Devnet bet). Player stakes never enter — spectators only.
 ```
 
 ### Full Description (Markdown, ≤5000)
 ```markdown
 ## One-liner
 
-Polymarket-style **gallery** for a live three-house war — **one endgame, three markets, zero player stake.**
+Gallery prediction markets for a live three-house war — **one endgame, three markets, zero player stake.**
 
 ## Who it’s for
 
-Friends play off-chain three-sided chess. The **gallery** wants exposure without touching the players’ bank. We open three correlated markets (first eliminated, who kills whom, ply buckets). When the war ends, **one shared endgame** resolves all three — the “one truth” settle.
+Friends play off-chain three-sided chess. The **gallery** wants exposure without touching the players’ bank. We open three correlated markets (first eliminated, who kills whom, ply buckets) with **parimutuel odds** and a **one-truth parlay**. When the war ends, **one shared endgame** resolves all three.
 
 ## Why Solana
 
-Live-event cadence needs fast, cheap multi-market settlement. Tagged open → bet → resolve txs are readable on explorer; a room can open a gallery book, settle when the board ends, and open the next.
+Live-event cadence needs fast, cheap multi-market settlement. Memo-tagged open → bet → resolve txs are readable on explorer. Optional **Phantom Devnet** bet from the gallery UI.
 
 ## Built during this hackathon
 
-- Spectator market encoding + Vite gallery UI (one-truth resolve UX)
+- Spectator market encoding + Vite gallery UI (one-truth resolve, odds, parlay, random scenarios)
 - Oracle proxy: validate endgame → resolve-intent
-- `@solana/web3.js` Memo-tagged open → bet → resolve on **devnet**
-- Judge docs + evidence JSON
+- `@solana/web3.js` Memo-tagged open → bet → resolve on **devnet** (+ optional Phantom bet)
+- Judge docs + evidence JSON · Helius Devnet RPC for evidence capture
 
-**Not in this submission:** player table escrow, hire fees, PREDICT pm-AMM (stretch only — not claimed), full Anchor AMM.
+**Not in this submission:** player table escrow, hire fees, PREDICT pm-AMM (stretch / roadmap only — not claimed), full Anchor AMM.
 
 ## Honest scope
 
-Gallery UI uses demo stake units for the walkthrough; **on-chain settlement proof** is the Memo-tagged `market-demo` flow linked in the UI and `docs/devnet-evidence.json`.
+Gallery UI uses parimutuel demo units; optional Phantom attaches a live Devnet bet. CLI / evidence JSON holds the full open→bet→resolve Memo proof.
 
 ## Boundary
 
@@ -69,8 +69,8 @@ Gallery UI uses demo stake units for the walkthrough; **on-chain settlement proo
 | Track | Select? |
 |-------|---------|
 | Spark / PREDICT pm-AMM | **No** |
-| OrbitFlare | Optional (if claimed) |
-| Helius | **Yes** if using Helius RPC for demo |
+| OrbitFlare | Optional |
+| Helius | **Yes** — Devnet evidence captured via Helius RPC |
 
 ---
 
@@ -78,23 +78,10 @@ Gallery UI uses demo stake units for the walkthrough; **on-chain settlement proo
 
 ```text
 Primary track: Prediction Markets.
-Wedge: one live war → one endgame → three correlated gallery markets; zero player stake.
-Why Solana: fast multi-market settle for live-event cadence; Memo-tagged proof on explorer.
+Wedge: one live war → one endgame → three correlated gallery markets + parlay; zero player stake.
+Why Solana: fast multi-market settle; Memo-tagged proof; optional Phantom Devnet bet.
 Built during hackathon: spectator PM UI + oracle + Solana settle demo (not Celo escrow).
+Infra: Helius Devnet RPC used for evidence capture.
 Evidence: docs/devnet-evidence.json
 Not claiming: pm-AMM, outcome-token AMM, mainnet.
-```
-
----
-
-## Elevator (≤100 words)
-
-Spectators want exposure to a live three-house war without touching the players’ bank. We run a Polymarket-style gallery: first out, who kills whom, and ply length — three markets that resolve from **one** endgame on Solana. Hackathon build: gallery UI with one-truth settle, oracle proxy, and Memo-tagged open→bet→resolve on devnet. Player stakes never enter these markets.
-
-## Commands
-
-```bash
-npm install && npm --prefix web install
-npm run proxy:oracle && npm run dev:web
-npm run market:demo   # funded SOLANA_PRIVATE_KEY + RPC
 ```
