@@ -1,31 +1,37 @@
-# Human steps
+# Human steps (only you can click these)
 
-## Registration
+Deadline: **Tue 8 Dec 2026, 4:00pm ET** ≈ **12/9 05:00 CST**. Edits allowed until close.
 
-1. Open the Solana hackathon page and register the project (English title: *Counselor's Table — Spectator Prediction Markets*).
-2. Point the submission at this strip folder / public repo mirror.
-3. Confirm deadline on the official calendar (target **2026-12-09 05:00 CST**).
+## 1. Portal — Submit Project (blocking)
 
-## Wallets & keys
+1. Open https://hackathons.solana.com/hackathons/perps-and-prediction-markets → sign in → **Submit Project**.
+2. Paste fields from [`SUBMIT_PACK.md`](SUBMIT_PACK.md) (name, short, full description, notes).
+3. Links:
+   - Repo: `https://github.com/rectinajh/counselors-table-spectator-pm`
+   - Demo: `https://rectinajh.github.io/counselors-table-spectator-pm/`
+   - Pitch video: `https://github.com/rectinajh/counselors-table-spectator-pm/releases/download/demo-v1/ai-tavern-demo.mp4`
+4. Sponsor tracks: **Helius = Yes**. Spark = No. OrbitFlare = No.
+5. **Save Draft**, then **Submit Project**. Re-open and tweak until the deadline if needed.
 
-1. Create or reuse a Solana **devnet** wallet.
-2. Airdrop SOL: `solana airdrop 2 <pubkey> --url devnet` (or faucet UI).
-3. Put base58 secret in local `.env` as `SOLANA_PRIVATE_KEY` (never commit).
-4. Oracle proxy reads the same key for resolve intents.
+## 2. Optional but recommended — streamable video
 
-## Demo for judges
+The release mp4 works as a download link. If the form expects YouTube/Loom:
 
-1. `npm run proxy:oracle` + `npm run dev:web`
-2. Screen-record: Open markets → Place bet → Simulate endgame → Resolve
-3. Devnet txs already captured in [`devnet-evidence.json`](devnet-evidence.json) — paste those explorer links into the portal
-4. Drop 1–2 stills into `assets/`
-5. Portal copy: follow [`SUBMIT_PACK.md`](SUBMIT_PACK.md) step-by-step; **Save Draft** often
+1. Upload `~/Desktop/ai-tavern-demo.mp4` (or `assets/demo/ai-tavern-demo.mp4`) as **Unlisted**.
+2. Paste that URL into the portal video field (keep the GitHub release as backup).
 
-## Bounty tracks (recommended)
+## 3. Traction numbers (if friends play before close)
 
-- Select **Helius** and/or **OrbitFlare** if you claim their free RPC
-- Do **not** select **Spark / pm-AMM** until that AMM is a real core integration
+Update README Traction + portal notes with real `N` wallets / `M` Phantom tickets. Do **not** invent numbers.
 
-## Mainnet (optional later)
+## 4. Local keys (dev only — never commit)
 
-Only after judges ask or stretch requires it. Prefer **devnet** for the first submission cut. If mainnet: document RPC, fee payer, and that markets remain spectator-only.
+1. Solana devnet key for oracle memos: `~/.config/solana/id.json` (or `.env` `SOLANA_PRIVATE_KEY`).
+2. DeepSeek: strip `.env` `DEEPSEEK_API_KEY` for live arena.
+3. Helius RPC already in Solana CLI config for memo posts.
+
+## 5. Do not
+
+- Select Spark / pm-AMM (not integrated).
+- Claim mainnet or outcome-token AMM.
+- Commit `.env` or wallet secrets.

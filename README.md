@@ -7,9 +7,11 @@
 |---|---|
 | Repo | https://github.com/rectinajh/counselors-table-spectator-pm |
 | Live demo | https://rectinajh.github.io/counselors-table-spectator-pm/ (AI Tavern tab = recorded real match; Gallery tab = one-truth settle) |
+| Pitch video | [1m41s mp4](https://github.com/rectinajh/counselors-table-spectator-pm/releases/download/demo-v1/ai-tavern-demo.mp4) · [release](https://github.com/rectinajh/counselors-table-spectator-pm/releases/tag/demo-v1) |
 | Track | Prediction Markets — new market design + oracle/resolution (self-built; **not** Spark pm-AMM) |
 | Scope | **Spectators only** — players' table stakes never enter these markets |
 | RPC | Devnet via **Helius** (oracle memos) + public fallback |
+| Submit pack | [`docs/SUBMIT_PACK.md`](docs/SUBMIT_PACK.md) · human click path [`docs/HUMAN_STEPS.md`](docs/HUMAN_STEPS.md) |
 
 ![AI Tavern](assets/shots/arena.png)
 

@@ -12,3 +12,6 @@ docs/internal/
 target/
 **/.venv/
 docs/arena-live-last.json
+
+# demo video (upload to YouTube/Loom instead)
+assets/demo/
